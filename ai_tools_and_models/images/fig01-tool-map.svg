@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="560" viewBox="0 0 750 560">
+  <rect width="750" height="560" fill="#ffffff"/>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs>
+  <g font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif">
+    <text x="375.0" y="44" font-size="28" fill="#0f172a" font-weight="700" text-anchor="middle">AI 工具分类地图</text>
+    <text x="375.0" y="74" font-size="15" fill="#64748b" font-weight="400" text-anchor="middle">按「替代工作流的哪一步」分类，而不是按公司或产品名</text>
+
+    <text x="30" y="108" font-size="13" fill="#64748b" font-weight="700" text-anchor="start">五个任务环节（按工作流顺序）</text>
+    <line x1="104" y1="116" x2="720" y2="116" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="26" y="124" width="130" height="116" rx="12" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="38" y="144" font-size="12" fill="#2563eb" font-weight="700" text-anchor="start">01</text>
+    <text x="38" y="166" font-size="17" fill="#1e3a8a" font-weight="700" text-anchor="start">获取信息</text>
+    <text x="38" y="190" font-size="14" fill="#334155" font-weight="400" text-anchor="start">AI 搜索</text>
+    <text x="38" y="210" font-size="14" fill="#334155" font-weight="400" text-anchor="start">深度研究</text>
+    <rect x="168" y="124" width="130" height="116" rx="12" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="180" y="144" font-size="12" fill="#2563eb" font-weight="700" text-anchor="start">02</text>
+    <text x="180" y="166" font-size="17" fill="#1e3a8a" font-weight="700" text-anchor="start">理解加工</text>
+    <text x="180" y="190" font-size="14" fill="#334155" font-weight="400" text-anchor="start">对话助手</text>
+    <text x="180" y="210" font-size="14" fill="#334155" font-weight="400" text-anchor="start">写作·翻译</text>
+    <text x="180" y="230" font-size="14" fill="#334155" font-weight="400" text-anchor="start">数据分析</text>
+    <rect x="310" y="124" width="130" height="116" rx="12" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="322" y="144" font-size="12" fill="#2563eb" font-weight="700" text-anchor="start">03</text>
+    <text x="322" y="166" font-size="17" fill="#1e3a8a" font-weight="700" text-anchor="start">生产内容</text>
+    <text x="322" y="190" font-size="14" fill="#334155" font-weight="400" text-anchor="start">编程</text>
+    <text x="322" y="210" font-size="14" fill="#334155" font-weight="400" text-anchor="start">图像·视频</text>
+    <text x="322" y="230" font-size="14" fill="#334155" font-weight="400" text-anchor="start">音频·办公</text>
+    <rect x="452" y="124" width="130" height="116" rx="12" fill="#f5f3ff" stroke="#c4b5fd"/>
+    <text x="464" y="144" font-size="12" fill="#7c3aed" font-weight="700" text-anchor="start">04</text>
+    <text x="464" y="166" font-size="17" fill="#5b21b6" font-weight="700" text-anchor="start">执行流程</text>
+    <text x="464" y="190" font-size="14" fill="#334155" font-weight="400" text-anchor="start">Agent</text>
+    <text x="464" y="210" font-size="14" fill="#334155" font-weight="400" text-anchor="start">工作流</text>
+    <text x="464" y="230" font-size="14" fill="#334155" font-weight="400" text-anchor="start">浏览器操作</text>
+    <rect x="594" y="124" width="130" height="116" rx="12" fill="#f5f3ff" stroke="#c4b5fd"/>
+    <text x="606" y="144" font-size="12" fill="#7c3aed" font-weight="700" text-anchor="start">05</text>
+    <text x="606" y="166" font-size="17" fill="#5b21b6" font-weight="700" text-anchor="start">沉淀知识</text>
+    <text x="606" y="190" font-size="14" fill="#334155" font-weight="400" text-anchor="start">企业知识库</text>
+    <text x="606" y="210" font-size="14" fill="#334155" font-weight="400" text-anchor="start">客服</text>
+    <text x="606" y="230" font-size="14" fill="#334155" font-weight="400" text-anchor="start">会议归档</text>
+    <text x="30" y="260" font-size="12" fill="#64748b" font-weight="400" text-anchor="start">配色：蓝色以副驾为主，紫色可到代理</text>
+    <text x="30" y="282" font-size="13" fill="#64748b" font-weight="700" text-anchor="start">自主性：从辅助到代理</text>
+    <rect x="30" y="296" width="220" height="76" rx="12" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="46" y="322" font-size="16" fill="#1e3a8a" font-weight="700" text-anchor="start">辅助 Assist</text>
+    <text x="46" y="346" font-size="14" fill="#334155" font-weight="400" text-anchor="start">人做决定，AI 补一步</text>
+    <text x="46" y="366" font-size="13" fill="#64748b" font-weight="400" text-anchor="start">补全、校对、问答</text>
+    <rect x="265" y="296" width="220" height="76" rx="12" fill="#f0fdfa" stroke="#99f6e4"/>
+    <text x="281" y="322" font-size="16" fill="#115e59" font-weight="700" text-anchor="start">副驾 Copilot</text>
+    <text x="281" y="346" font-size="14" fill="#334155" font-weight="400" text-anchor="start">人定目标，AI 执行多步</text>
+    <text x="281" y="366" font-size="13" fill="#64748b" font-weight="400" text-anchor="start">IDE Agent、深度研究</text>
+    <rect x="500" y="296" width="220" height="76" rx="12" fill="#f5f3ff" stroke="#c4b5fd"/>
+    <text x="516" y="322" font-size="16" fill="#5b21b6" font-weight="700" text-anchor="start">代理 Agent</text>
+    <text x="516" y="346" font-size="14" fill="#334155" font-weight="400" text-anchor="start">人给目标，AI 规划执行</text>
+    <text x="516" y="366" font-size="13" fill="#64748b" font-weight="400" text-anchor="start">调用工具、浏览器操作</text>
+    <text x="30" y="412" font-size="13" fill="#64748b" font-weight="700" text-anchor="start">四种交付形态</text>
+    <rect x="30" y="426" width="162" height="70" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="44" y="452" font-size="15" fill="#0f172a" font-weight="700" text-anchor="start">网页 / App</text>
+    <text x="44" y="476" font-size="13" fill="#64748b" font-weight="400" text-anchor="start">开箱即用</text>
+    <rect x="204" y="426" width="162" height="70" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="218" y="452" font-size="15" fill="#0f172a" font-weight="700" text-anchor="start">插件 / IDE</text>
+    <text x="218" y="476" font-size="13" fill="#64748b" font-weight="400" text-anchor="start">嵌入工作流</text>
+    <rect x="378" y="426" width="162" height="70" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="392" y="452" font-size="15" fill="#0f172a" font-weight="700" text-anchor="start">API / SDK</text>
+    <text x="392" y="476" font-size="13" fill="#64748b" font-weight="400" text-anchor="start">可编程集成</text>
+    <rect x="552" y="426" width="162" height="70" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="566" y="452" font-size="15" fill="#0f172a" font-weight="700" text-anchor="start">本地部署</text>
+    <text x="566" y="476" font-size="13" fill="#64748b" font-weight="400" text-anchor="start">数据可控</text>
+        <text x="375" y="532" font-size="14" fill="#64748b" font-weight="400" text-anchor="middle">工具决定你能用到多少，模型决定上限；分类的目的，是先把「选哪个」拆成可回答的问题。</text>
+  </g>
+</svg>

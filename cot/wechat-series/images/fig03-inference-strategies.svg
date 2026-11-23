@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="500" viewBox="0 0 750 500">
+  <rect width="750" height="500" fill="#ffffff"/>
+  <g font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">
+    <text x="30" y="42" font-size="24" font-weight="700" fill="#0f172a">推理策略：从便宜到昂贵</text>
+    <text x="30" y="68" font-size="13" fill="#64748b">按难度路由，不要默认全开</text>
+
+    <rect x="30" y="95" width="690" height="58" rx="10" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.4"/>
+    <rect x="30" y="95" width="6" height="58" rx="3" fill="#2563eb"/>
+    <text x="55" y="120" font-size="15" font-weight="700" fill="#1e3a8a">Direct Answer</text>
+    <text x="300" y="120" font-size="12.5" fill="#475569">简单问答、分类、抽取</text>
+    <text x="610" y="120" font-size="12.5" font-weight="600" fill="#2563eb">成本：低</text>
+    <text x="55" y="141" font-size="11.5" fill="#64748b">直接给答案，不展开推理</text>
+
+    <rect x="30" y="165" width="690" height="58" rx="10" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.4"/>
+    <rect x="30" y="165" width="6" height="58" rx="3" fill="#0f766e"/>
+    <text x="55" y="190" font-size="15" font-weight="700" fill="#0f766e">Zero-shot / Few-shot CoT</text>
+    <text x="300" y="190" font-size="12.5" fill="#475569">中等难度推理</text>
+    <text x="610" y="190" font-size="12.5" font-weight="600" fill="#0f766e">成本：低到中</text>
+    <text x="55" y="211" font-size="11.5" fill="#64748b">用一句话或几个示例触发分步</text>
+
+    <rect x="30" y="235" width="690" height="58" rx="10" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.4"/>
+    <rect x="30" y="235" width="6" height="58" rx="3" fill="#7c3aed"/>
+    <text x="55" y="260" font-size="15" font-weight="700" fill="#6d28d9">Self-Consistency</text>
+    <text x="300" y="260" font-size="12.5" fill="#475569">数学、逻辑、可验证任务</text>
+    <text x="610" y="260" font-size="12.5" font-weight="600" fill="#7c3aed">成本：K 倍</text>
+    <text x="55" y="281" font-size="11.5" fill="#64748b">多采样、归一化、投票</text>
+
+    <rect x="30" y="305" width="690" height="58" rx="10" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.4"/>
+    <rect x="30" y="305" width="6" height="58" rx="3" fill="#d97706"/>
+    <text x="55" y="330" font-size="15" font-weight="700" fill="#b45309">Tree-of-Thought / 搜索</text>
+    <text x="300" y="330" font-size="12.5" fill="#475569">规划、谜题、组合搜索</text>
+    <text x="610" y="330" font-size="12.5" font-weight="600" fill="#d97706">成本：高</text>
+    <text x="55" y="351" font-size="11.5" fill="#64748b">分支、评估、回溯，工程复杂</text>
+
+    <rect x="30" y="375" width="690" height="58" rx="10" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.4"/>
+    <rect x="30" y="375" width="6" height="58" rx="3" fill="#dc2626"/>
+    <text x="55" y="400" font-size="15" font-weight="700" fill="#b91c1c">工具 + Verifier</text>
+    <text x="300" y="400" font-size="12.5" fill="#475569">实时数据、精确计算、Agent</text>
+    <text x="610" y="400" font-size="12.5" font-weight="600" fill="#dc2626">成本：高</text>
+    <text x="55" y="421" font-size="11.5" fill="#64748b">搜索、沙箱、验证器、权限控制</text>
+
+    <text x="375" y="470" font-size="12" fill="#64748b" text-anchor="middle">简单直接答，困难再升级；监控升级率和单位成功成本</text>
+  </g>
+</svg>

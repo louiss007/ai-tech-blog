@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="470" viewBox="0 0 750 470">
+  <rect width="750" height="470" fill="#ffffff"/>
+  <g font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">
+    <text x="30" y="42" font-size="24" font-weight="700" fill="#0f172a">CoT 训练的四种信号</text>
+    <text x="30" y="68" font-size="13" fill="#64748b">从模仿到自举，再到强化与过程精排</text>
+
+    <rect x="30" y="95" width="335" height="155" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.4"/>
+    <rect x="30" y="95" width="6" height="155" rx="3" fill="#2563eb"/>
+    <text x="55" y="126" font-size="17" font-weight="700" fill="#0f172a">SFT 冷启动</text>
+    <text x="55" y="155" font-size="13" fill="#334155">人工 / 教师轨迹 → 模仿格式</text>
+    <text x="55" y="180" font-size="12" fill="#475569">适合：冷启动、格式对齐</text>
+    <text x="55" y="203" font-size="12" fill="#0f766e">优点：简单、稳定、可控</text>
+    <text x="55" y="226" font-size="12" fill="#b45309">风险：错误过程被学会</text>
+
+    <rect x="385" y="95" width="335" height="155" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.4"/>
+    <rect x="385" y="95" width="6" height="155" rx="3" fill="#0f766e"/>
+    <text x="410" y="126" font-size="17" font-weight="700" fill="#0f172a">拒绝采样</text>
+    <text x="410" y="155" font-size="13" fill="#334155">采样 K 条 → 验证器筛正确 → SFT</text>
+    <text x="410" y="180" font-size="12" fill="#475569">适合：数学、代码等可验证任务</text>
+    <text x="410" y="203" font-size="12" fill="#0f766e">优点：自举、无需步级标注</text>
+    <text x="410" y="226" font-size="12" fill="#b45309">风险：答案对、过程错</text>
+
+    <rect x="30" y="270" width="335" height="155" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.4"/>
+    <rect x="30" y="270" width="6" height="155" rx="3" fill="#7c3aed"/>
+    <text x="55" y="301" font-size="17" font-weight="700" fill="#0f172a">RLVR</text>
+    <text x="55" y="330" font-size="13" fill="#334155">数学 / 代码 / 符号验证 → 奖励</text>
+    <text x="55" y="355" font-size="12" fill="#475569">适合：答案可判定的任务</text>
+    <text x="55" y="378" font-size="12" fill="#0f766e">优点：客观、可规模化</text>
+    <text x="55" y="401" font-size="12" fill="#b45309">风险：奖励黑客、覆盖有限</text>
+
+    <rect x="385" y="270" width="335" height="155" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.4"/>
+    <rect x="385" y="270" width="6" height="155" rx="3" fill="#d97706"/>
+    <text x="410" y="301" font-size="17" font-weight="700" fill="#0f172a">过程监督</text>
+    <text x="410" y="330" font-size="13" fill="#334155">步骤标签 / PRM → 步级奖励</text>
+    <text x="410" y="355" font-size="12" fill="#475569">适合：长推理、证明、规划</text>
+    <text x="410" y="378" font-size="12" fill="#0f766e">优点：细粒度、可剪枝</text>
+    <text x="410" y="401" font-size="12" fill="#b45309">风险：标注贵、步骤定义模糊</text>
+
+    <text x="375" y="452" font-size="12" fill="#64748b" text-anchor="middle">数据质量 + 验证器可靠性 &gt; 方法名字</text>
+  </g>
+</svg>

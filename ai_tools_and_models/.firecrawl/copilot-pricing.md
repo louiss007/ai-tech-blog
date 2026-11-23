@@ -1,0 +1,1 @@
+The provided page does not contain information about Microsoft 365 Copilot specifically (it discusses Microsoft Copilot generally), nor does it list the specific AI models used, which apps are included, or whether there is a free tier.

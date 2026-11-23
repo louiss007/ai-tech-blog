@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模型推理与推理加速（六）：高吞吐服务，连续批处理、分页 KV 与投机解码</title>
+</head>
+<body style="margin:0;padding:0;background:#ffffff;">
+<section style="max-width:677px;margin:0 auto;padding:24px 20px 48px;background:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;font-size:16px;line-height:1.8;color:#374151;letter-spacing:0.4px;">
+<h1 style="margin:0 0 18px;font-size:24px;line-height:1.45;font-weight:700;color:#111827;letter-spacing:0.5px;">模型推理与推理加速（六）：高吞吐服务，连续批处理、分页 KV 与投机解码</h1>
+<blockquote style="margin:18px 0;padding:14px 18px;background:#f0f7ff;border-left:4px solid #2563eb;border-radius:0 6px 6px 0;color:#1e3a5f;font-size:15px;line-height:1.8;"><p style="margin:0 0 10px;">模型不变，吞吐为什么能差好几倍？</p><p style="margin:0;">适合读者：做推理引擎选型、调度优化和高并发服务的同学</p></blockquote>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">同样一个模型，同样一张卡，有的服务只能跑几十并发，有的能跑几百。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">差距往往不在模型，而在服务层：怎么拼 batch，怎么管 KV，怎么调度请求。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">这一篇讲四个关键机制：连续批处理、分块 Prefill、PagedAttention、投机解码，最后给出并行策略和一段调度伪代码。</p>
+<h2 style="margin:40px 0 16px;padding-left:12px;border-left:5px solid #2563eb;font-size:20px;line-height:1.5;font-weight:700;color:#0f172a;">01 | 静态 batch 的问题</h2>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">最朴素的批处理是“攒一批，一起跑完”。</p>
+<div style="margin:22px 0;border-radius:8px;overflow-x:auto;background:#272822;"><pre style="margin:0;padding:16px 18px;font-size:12px;line-height:1.7;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;color:#f8f8f2;white-space:pre-wrap;word-break:break-word;"><code>batch = [req1, req2, req3]
+for step in range(max_len):
+    out = model(batch)</code></pre></div>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">问题很明显：</p>
+<ul style="margin:0 0 18px;padding-left:24px;color:#374151;"><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">请求到达时间不同，先到的要等后到的；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">输入输出长度不同，短请求完成后位置仍被占着；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">一个长请求拖慢整个 batch；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">不适合流式输出，用户要等整批结束。</li></ul>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">静态 batch 的完成时间，由最慢的请求决定。</p>
+<h2 style="margin:40px 0 16px;padding-left:12px;border-left:5px solid #2563eb;font-size:20px;line-height:1.5;font-weight:700;color:#0f172a;">02 | Dynamic Batching 的局限</h2>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">Dynamic Batching 在短时间窗口内收集请求，凑一批执行。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">它适合 Embedding、分类、短文本生成这类一次性前向任务。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">但对长输出生成不够好：batch 内请求的完成时间差异很大，短请求早完成却要等长请求；窗口本身也增加延迟。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">它是“请求级”批处理，不是“迭代级”批处理。</p>
+<h2 style="margin:40px 0 16px;padding-left:12px;border-left:5px solid #2563eb;font-size:20px;line-height:1.5;font-weight:700;color:#0f172a;">03 | Continuous Batching</h2>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">连续批处理把调度粒度从“请求”降到“迭代”。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">每个 Decode step 开始时：</p>
+<ul style="margin:0 0 18px;padding-left:24px;color:#374151;"><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">完成的请求移出 batch；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">等待的请求在显存允许时加入；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">然后在当前 batch 上执行一步。</li></ul>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">batch 的组成每个 Token 都可能变化，GPU 几乎不会因为等某个请求结束而空转。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">它需要三个配套能力：</p>
+<ol start="1" style="margin:0 0 18px;padding-left:24px;color:#374151;"><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">KV Cache 支持非连续分配，否则动态加入会产生严重碎片；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">每步有 Token 预算，防止长 Prompt 撑爆显存；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">支持优先级和抢占，防止一个大客户饿死其他人。</li></ol>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">连续批处理是高吞吐 LLM 服务的基础。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">它把“batch 完成时间由最慢请求决定”，变成了“每个 step 都尽量满载”。</p>
+<figure style="margin:24px 0;text-align:center;"><img src="images/fig11-continuous-batching.png" alt="静态 batch 与连续批处理" style="width:100%;max-width:100%;border-radius:8px;display:block;margin:0 auto;"></figure>
+<p style="margin:22px 0;font-size:14px;line-height:1.8;color:#64748b;text-align:center;">图 11：静态 batch 的槽位空转，对比连续批处理的动态补位。</p>
+<h2 style="margin:40px 0 16px;padding-left:12px;border-left:5px solid #2563eb;font-size:20px;line-height:1.5;font-weight:700;color:#0f172a;">04 | Chunked Prefill</h2>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">连续批处理解决了 Decode 的动态性，但 Prefill 仍可能阻塞。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">一个 32K Token 的长 Prompt，Prefill 可能要几百毫秒甚至数秒。这段时间其他请求的 Decode 被推迟，TPOT 出现尖峰。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">分块 Prefill 把长 Prompt 切成多块，每块和当前 Decode 请求一起调度。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">结果是：长请求的 TTFT 略增，但其他请求的 TPOT 更稳定，整体 P99 明显改善。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">这是一个典型的取舍：牺牲一点单请求指标，换系统长尾稳定。</p>
+<h2 style="margin:40px 0 16px;padding-left:12px;border-left:5px solid #2563eb;font-size:20px;line-height:1.5;font-weight:700;color:#0f172a;">05 | PagedAttention</h2>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">PagedAttention 借鉴操作系统分页，管理 KV Cache。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">做法是：</p>
+<ul style="margin:0 0 18px;padding-left:24px;color:#374151;"><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">把 KV 切成固定大小的 block，比如 16 个 Token；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">每个序列维护 block table，记录逻辑块到物理块的映射；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">物理块按需分配，不要求连续；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">序列结束就释放，块可以被其他请求复用。</li></ul>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">收益有四个：</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;"><strong style="color:#111827;font-weight:600;">碎片接近零。</strong> 传统预分配按最大长度留空间，浪费严重；分页只浪费最后一个块的尾部。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;"><strong style="color:#111827;font-weight:600;">支持更灵活的 batch。</strong> 新请求可以在任意 step 加入，只要有空闲块。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;"><strong style="color:#111827;font-weight:600;">支持前缀共享。</strong> 相同前缀的序列指向同一组物理块，通过引用计数和写时复制管理。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;"><strong style="color:#111827;font-weight:600;">支持抢占。</strong> 换出时只记录 block table，恢复时重新映射。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">结合连续批处理，显存利用率可以从六七成提升到接近满载，直接转化为更大的 batch 和更高的吞吐。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">vLLM 是这套方案的代表实现，其论文对分页 KV 和共享机制有详细描述。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">要注意边界：PagedAttention 主要解决显存管理和调度，不改变注意力数学；它需要配套的分页注意力 kernel；block 太大浪费尾部，太小增加元数据开销，需要按负载调优。</p>
+<figure style="margin:24px 0;text-align:center;"><img src="images/fig12-paged-attention.png" alt="PagedAttention 的块表" style="width:100%;max-width:100%;border-radius:8px;display:block;margin:0 auto;"></figure>
+<p style="margin:22px 0;font-size:14px;line-height:1.8;color:#64748b;text-align:center;">图 12：逻辑块通过 block table 映射到物理块，共享前缀只存一份。</p>
+<h2 style="margin:40px 0 16px;padding-left:12px;border-left:5px solid #2563eb;font-size:20px;line-height:1.5;font-weight:700;color:#0f172a;">06 | 投机解码</h2>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">投机解码利用“小模型生成快、大模型验证可并行”。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">流程是：</p>
+<ol start="1" style="margin:0 0 18px;padding-left:24px;color:#374151;"><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">小模型快速生成 γ 个候选 Token；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">大模型对 γ+1 个位置做一次前向；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">从左到右比较，接受匹配的 Token；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">第一个不匹配的位置，从大模型分布重新采样；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">被接受的 Token 直接输出，进入下一轮。</li></ol>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">标准实现下，输出分布与大模型单独采样完全一致。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">所以它是无损加速，不是用质量换速度。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">为什么能快？</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">小模型生成 γ 个 Token 很便宜；大模型验证 γ 个 Token 只需要一次前向，形状接近 Prefill，GPU 利用率高。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">若接受率为 α，草稿长度为 γ，每次验证的期望接受 Token 数为：</p>
+<div style="margin:22px 0;border-radius:8px;overflow-x:auto;background:#272822;"><pre style="margin:0;padding:16px 18px;font-size:12px;line-height:1.7;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;color:#f8f8f2;white-space:pre-wrap;word-break:break-word;"><code>E = (1 - α^(γ+1)) / (1 - α)</code></pre></div>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">γ=5、α=0.8 时，E 约 3.7。若草稿成本是大模型单步的 20%，加速比约 3 倍。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">实际受 batch、调度和验证开销影响，常见在 1.5 到 3 倍。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">适用场景：</p>
+<ul style="margin:0 0 18px;padding-left:24px;color:#374151;"><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">输出较长；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">小模型和大模型分布接近；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">对质量要求高，但希望降延迟；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">GPU 还有闲置算力。</li></ul>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">局限也很明显：</p>
+<ul style="margin:0 0 18px;padding-left:24px;color:#374151;"><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">需要额外模型或额外训练；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">接受率不稳定，温度越高通常越低；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">短输出收益有限；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">高并发下可能降低吞吐，因为它用更多计算换延迟；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">和连续批处理的变长验证调度复杂。</li></ul>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">一个务实建议：先把 Prefill、KV Cache、批处理做好，再考虑投机解码。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">前者是把利用率从 20% 提到 70%，后者是在 70% 上再挤一点延迟。</p>
+<h2 style="margin:40px 0 16px;padding-left:12px;border-left:5px solid #2563eb;font-size:20px;line-height:1.5;font-weight:700;color:#0f172a;">07 | 并行策略怎么选</h2>
+<div style="margin:22px 0;overflow-x:auto;"><table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;line-height:1.65;color:#374151;"><thead><tr><th style="padding:8px 10px;border:1px solid #e5e7eb;background:#f1f5f9;color:#111827;font-weight:600;text-align:left;word-break:break-word;width:22%;">策略</th><th style="padding:8px 10px;border:1px solid #e5e7eb;background:#f1f5f9;color:#111827;font-weight:600;text-align:left;word-break:break-word;width:38%;">适合</th><th style="padding:8px 10px;border:1px solid #e5e7eb;background:#f1f5f9;color:#111827;font-weight:600;text-align:left;word-break:break-word;width:40%;">主要代价</th></tr></thead><tbody><tr><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">张量并行 TP</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">单机多卡，模型单机放不下</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">每层通信，受互联带宽限制</td></tr><tr><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;background:#fafafa;">流水线并行 PP</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;background:#fafafa;">超大模型跨节点</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;background:#fafafa;">气泡，单请求延迟高</td></tr><tr><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">数据并行 DP</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">模型可单机容纳，高吞吐</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">需要负载均衡</td></tr><tr><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;background:#fafafa;">专家并行 EP</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;background:#fafafa;">超大 MoE</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;background:#fafafa;">All-to-All 通信，负载不均</td></tr></tbody></table></div>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">工程上的常见组合：</p>
+<ul style="margin:0 0 18px;padding-left:24px;color:#374151;"><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">中小模型：多副本 DP 加连续批处理；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">70B 级：单机 TP=8，机间 DP；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">数百 B 级：TP 乘 PP，或 MoE 用 EP；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">超长上下文：TP 加序列并行，配合分页 KV；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">大规模服务：Prefill 池和 Decode 池分离。</li></ul>
+<h2 style="margin:40px 0 16px;padding-left:12px;border-left:5px solid #2563eb;font-size:20px;line-height:1.5;font-weight:700;color:#0f172a;">08 | 一段简化调度伪代码</h2>
+<div style="margin:22px 0;border-radius:8px;overflow-x:auto;background:#272822;"><pre style="margin:0;padding:16px 18px;font-size:12px;line-height:1.7;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;color:#f8f8f2;white-space:pre-wrap;word-break:break-word;"><code><span style="color: #66D9EF">while</span> <span style="color: #F8F8F2">running:</span>
+    <span style="color: #F8F8F2">budget</span> <span style="color: #FF4689">=</span> <span style="color: #F8F8F2">MAX_TOKENS</span>
+
+    <span style="color: #959077"># 1. 准入：显存够就加入</span>
+    <span style="color: #66D9EF">while</span> <span style="color: #F8F8F2">waiting</span> <span style="color: #FF4689">and</span> <span style="color: #F8F8F2">budget</span> <span style="color: #FF4689">&gt;</span> <span style="color: #AE81FF">0</span><span style="color: #F8F8F2">:</span>
+        <span style="color: #F8F8F2">req</span> <span style="color: #FF4689">=</span> <span style="color: #F8F8F2">waiting[</span><span style="color: #AE81FF">0</span><span style="color: #F8F8F2">]</span>
+        <span style="color: #66D9EF">if</span> <span style="color: #FF4689">not</span> <span style="color: #F8F8F2">kv</span><span style="color: #FF4689">.</span><span style="color: #F8F8F2">can_alloc(req):</span>
+            <span style="color: #66D9EF">break</span>
+        <span style="color: #F8F8F2">kv</span><span style="color: #FF4689">.</span><span style="color: #F8F8F2">alloc(req)</span>
+        <span style="color: #F8F8F2">active</span><span style="color: #FF4689">.</span><span style="color: #F8F8F2">append(req)</span>
+        <span style="color: #F8F8F2">waiting</span><span style="color: #FF4689">.</span><span style="color: #F8F8F2">pop(</span><span style="color: #AE81FF">0</span><span style="color: #F8F8F2">)</span>
+
+    <span style="color: #959077"># 2. Prefill：长请求分块</span>
+    <span style="color: #66D9EF">for</span> <span style="color: #F8F8F2">req</span> <span style="color: #FF4689">in</span> <span style="color: #F8F8F2">active:</span>
+        <span style="color: #66D9EF">if</span> <span style="color: #F8F8F2">req</span><span style="color: #FF4689">.</span><span style="color: #F8F8F2">state</span> <span style="color: #FF4689">==</span> <span style="color: #E6DB74">&quot;PREFILL&quot;</span><span style="color: #F8F8F2">:</span>
+            <span style="color: #F8F8F2">n</span> <span style="color: #FF4689">=</span> <span style="color: #F8F8F2">min(req</span><span style="color: #FF4689">.</span><span style="color: #F8F8F2">rest,</span> <span style="color: #F8F8F2">CHUNK)</span>
+            <span style="color: #F8F8F2">engine</span><span style="color: #FF4689">.</span><span style="color: #F8F8F2">prefill(req,</span> <span style="color: #F8F8F2">n)</span>
+            <span style="color: #F8F8F2">req</span><span style="color: #FF4689">.</span><span style="color: #F8F8F2">rest</span> <span style="color: #FF4689">-=</span> <span style="color: #F8F8F2">n</span>
+            <span style="color: #F8F8F2">budget</span> <span style="color: #FF4689">-=</span> <span style="color: #F8F8F2">n</span>
+            <span style="color: #66D9EF">if</span> <span style="color: #F8F8F2">req</span><span style="color: #FF4689">.</span><span style="color: #F8F8F2">rest</span> <span style="color: #FF4689">==</span> <span style="color: #AE81FF">0</span><span style="color: #F8F8F2">:</span>
+                <span style="color: #F8F8F2">req</span><span style="color: #FF4689">.</span><span style="color: #F8F8F2">state</span> <span style="color: #FF4689">=</span> <span style="color: #E6DB74">&quot;DECODE&quot;</span>
+
+    <span style="color: #959077"># 3. Decode：每请求一个 Token</span>
+    <span style="color: #66D9EF">for</span> <span style="color: #F8F8F2">req</span> <span style="color: #FF4689">in</span> <span style="color: #F8F8F2">active:</span>
+        <span style="color: #66D9EF">if</span> <span style="color: #F8F8F2">req</span><span style="color: #FF4689">.</span><span style="color: #F8F8F2">state</span> <span style="color: #FF4689">==</span> <span style="color: #E6DB74">&quot;DECODE&quot;</span><span style="color: #F8F8F2">:</span>
+            <span style="color: #F8F8F2">tok</span> <span style="color: #FF4689">=</span> <span style="color: #F8F8F2">engine</span><span style="color: #FF4689">.</span><span style="color: #F8F8F2">decode_one(req)</span>
+            <span style="color: #F8F8F2">stream(req,</span> <span style="color: #F8F8F2">tok)</span>
+
+    <span style="color: #959077"># 4. 清理：释放 KV</span>
+    <span style="color: #66D9EF">for</span> <span style="color: #F8F8F2">req</span> <span style="color: #FF4689">in</span> <span style="color: #F8F8F2">list(active):</span>
+        <span style="color: #66D9EF">if</span> <span style="color: #F8F8F2">req</span><span style="color: #FF4689">.</span><span style="color: #F8F8F2">done()</span> <span style="color: #FF4689">or</span> <span style="color: #F8F8F2">req</span><span style="color: #FF4689">.</span><span style="color: #F8F8F2">timeout():</span>
+            <span style="color: #F8F8F2">kv</span><span style="color: #FF4689">.</span><span style="color: #F8F8F2">free(req)</span>
+            <span style="color: #F8F8F2">active</span><span style="color: #FF4689">.</span><span style="color: #F8F8F2">remove(req)</span></code></pre></div>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">这段伪代码省略了分布式执行、抢占、前缀缓存和采样约束，但骨架就是连续批处理：</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">每一轮迭代，动态决定“这一轮算哪些请求的哪些 Token”。</p>
+<h2 style="margin:40px 0 16px;padding-left:12px;border-left:5px solid #2563eb;font-size:20px;line-height:1.5;font-weight:700;color:#0f172a;">09 | 小结</h2>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">连续批处理决定 GPU 利用率，分页 KV 决定显存利用率，分块 Prefill 决定长尾稳定性，投机解码决定串行解码还能不能更快。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">它们解决的是不同层面的问题，组合起来才是高吞吐服务。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">下一篇讲服务化和落地：架构怎么分层，指标怎么监控，优化按什么顺序做，以及最常见的几个坑。</p>
+<p style="margin:22px 0;font-size:14px;line-height:1.8;color:#64748b;text-align:center;">下一篇：服务架构、监控指标与落地建议</p>
+<h2 style="margin:40px 0 16px;padding-left:12px;border-left:5px solid #2563eb;font-size:20px;line-height:1.5;font-weight:700;color:#0f172a;">参考文献</h2>
+<ol start="1" style="margin:0 0 18px;padding-left:24px;color:#374151;"><li style="margin:0 0 10px;line-height:1.75;font-size:14px;color:#475569;text-align:left;">Yu, G.-I., et al. Orca: A Distributed Serving System for Transformer-Based Generative Models. OSDI 2022.</li><li style="margin:0 0 10px;line-height:1.75;font-size:14px;color:#475569;text-align:left;">Kwon, W., et al. Efficient Memory Management for Large Language Model Serving with PagedAttention. SOSP 2023.</li><li style="margin:0 0 10px;line-height:1.75;font-size:14px;color:#475569;text-align:left;">Agrawal, A., et al. Taming Throughput-Latency Tradeoff in LLM Inference with Sarathi-Serve. OSDI 2024.</li><li style="margin:0 0 10px;line-height:1.75;font-size:14px;color:#475569;text-align:left;">Leviathan, G., et al. Fast Inference from Transformers via Speculative Decoding. ICML 2023.</li><li style="margin:0 0 10px;line-height:1.75;font-size:14px;color:#475569;text-align:left;">Chen, C., et al. Accelerating Large Language Model Decoding with Speculative Sampling. arXiv:2302.01318, 2023.</li><li style="margin:0 0 10px;line-height:1.75;font-size:14px;color:#475569;text-align:left;">Cai, T., et al. Medusa: Simple LLM Inference Acceleration Framework with Multiple Decoding Heads. arXiv:2401.10774, 2024.</li><li style="margin:0 0 10px;line-height:1.75;font-size:14px;color:#475569;text-align:left;">Li, Y., et al. EAGLE: Speculative Sampling Requires Rethinking Feature Uncertainty. ICML 2024.</li><li style="margin:0 0 10px;line-height:1.75;font-size:14px;color:#475569;text-align:left;">Shoeybi, M., et al. Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism. arXiv:1909.08053, 2019.</li><li style="margin:0 0 10px;line-height:1.75;font-size:14px;color:#475569;text-align:left;">Huang, Y., et al. GPipe: Efficient Training of Giant Neural Networks using Pipeline Parallelism. NeurIPS 2019.</li><li style="margin:0 0 10px;line-height:1.75;font-size:14px;color:#475569;text-align:left;">Lepikhin, D., et al. GShard: Scaling Giant Models with Conditional Computation and Automatic Sharding. ICLR 2021.</li></ol>
+</section>
+</body>
+</html>

@@ -1,0 +1,1 @@
+The provided page does not contain information about which specific AI models (such as OpenAI, Anthropic, or proprietary models) power Grammarly's generative AI features.
