@@ -1,8 +1,8 @@
 # 模型推理与推理加速 — 公众号连载版
 
-本目录是《模型推理与推理加速技术详解：从 Transformer 解码到高性能大模型服务》的公众号适配版，共七篇连载，附可直接粘贴的 HTML。
+本目录是《模型推理与推理加速技术详解：从 Transformer 解码到高性能大模型服务》的公众号适配版，共十篇连载（七篇原理 + 三篇实战），附可直接粘贴的 HTML。
 
-原始技术长文见 `../模型推理与推理加速技术详解.md`，约 2.3 万汉字；连载版压缩为约 1.2 万汉字，保留主线、关键公式、表格和排查方法，删去宽幅 ASCII 图和长段伪代码。
+原始技术长文见 `../模型推理与推理加速技术详解.md`，约 2.3 万汉字；原理篇压缩为约 1.2 万汉字，实战篇约 0.44 万汉字，合计约 1.64 万。实战篇基于 `../大模型推理框架实战对比.md` 和 `../framework-benchmark/` 的实测数据改写。
 
 设计目标是手机阅读：
 
@@ -24,12 +24,16 @@
 | `part5.md` / `part5.html` | 加速技术全景、量化、FlashAttention | 约 1700 字，4 表，2 图 |
 | `part6.md` / `part6.html` | 连续批处理、分页 KV、投机解码、并行与伪代码 | 约 1800 字，2 表，2 图 |
 | `part7.md` / `part7.html` | 服务架构、监控、优化方法论、误区与落地建议 | 约 1900 字，2 表，2 图 |
-| `images/fig01–14.svg/png` | 14 张配图的矢量源文件与 2x PNG | — |
+| `part8.md` / `part8.html` | 实战：五个推理栈、实验口径、单请求对比 | 约 1400 字，2 表，1 图 |
+| `part9.md` / `part9.html` | 实战：并发、SLO、长上下文、前缀复用、输出一致性 | 约 1500 字，5 表，2 图 |
+| `part10.md` / `part10.html` | 实战：llama.cpp、原生 PyTorch、部署成本与选型 | 约 1450 字，2 表，2 图 |
+| `images/fig01–14.svg` + `images/fig01–19.png` | 14 张 SVG 源文件 + 19 张 2x PNG | — |
 | `make_diagrams.py` | 生成 14 张 SVG 配图 | — |
 | `render_diagrams.py` | SVG → 2x PNG（Playwright） | — |
 | `build_wechat.py` | Markdown → 内联样式 HTML | — |
+| `make_bench_charts.py` | 生成 fig15–19 实战对比图 | — |
 
-七篇正文合计约 1.2 万汉字、14 张表、14 张配图、15 段代码/公式块。
+十篇正文合计约 1.64 万汉字、23 张表、19 张配图、18 段代码/公式块。
 
 ## 配图清单
 
@@ -49,8 +53,13 @@
 | 图 12 | `images/fig12-paged-attention.png` | 第六篇 §05 PagedAttention |
 | 图 13 | `images/fig13-serving-architecture.png` | 第七篇 §01 九个模块 |
 | 图 14 | `images/fig14-optimization-loop.png` | 第七篇 §04 优化闭环 |
+| 图 15 | `images/fig15-five-stacks.png` | 第八篇 §02 单请求对比 |
+| 图 16 | `images/fig16-throughput.png` | 第九篇 §01 并发吞吐 |
+| 图 17 | `images/fig17-ttft.png` | 第九篇 §02 交互式 SLO |
+| 图 18 | `images/fig18-long-context.png` | 第十篇 §01 长上下文 |
+| 图 19 | `images/fig19-prefix-cache.png` | 第十篇 §01 前缀复用 |
 
-PNG 是 1500px 宽的 2x 渲染产物，手机上显示约 390px。正文中的图注使用纯斜体段落，构建后会渲染成居中小字。
+fig01–14 的 PNG 是 750px 画布的 2x 渲染产物；fig15–19 由 `make_bench_charts.py` 直接生成 1500px 宽 PNG。正文中的图注使用纯斜体段落，构建后会渲染成居中小字。
 
 ## 建议发布顺序
 
@@ -61,6 +70,9 @@ PNG 是 1500px 宽的 2x 渲染产物，手机上显示约 390px。正文中的�
 5. **第五篇**：模型推理与推理加速（五）：加速技术全景，从量化到 FlashAttention
 6. **第六篇**：模型推理与推理加速（六）：高吞吐服务，连续批处理、分页 KV 与投机解码
 7. **第七篇**：模型推理与推理加速（七）：服务架构、监控与落地建议
+8. **第八篇**：模型推理与推理加速（八）：五个推理栈，同一张卷子
+9. **第九篇**：模型推理与推理加速（九）：并发、长上下文与前缀，差距在哪
+10. **第十篇**：模型推理与推理加速（十）：llama.cpp、原生 PyTorch 与选型
 
 封面文案可以参考：
 
@@ -71,6 +83,9 @@ PNG 是 1500px 宽的 2x 渲染产物，手机上显示约 390px。正文中的�
 - 第五篇：量化省带宽，FlashAttention 省 IO
 - 第六篇：模型不变，吞吐为什么差几倍
 - 第七篇：先建基准，再谈优化
+- 第八篇：单请求打平，32 并发才见真章
+- 第九篇：900 tok/s 的峰值，为什么不能用在 1 秒首字
+- 第十篇：不用框架也能跑，但代价在并发
 
 ## 系列结构
 
@@ -81,6 +96,9 @@ PNG 是 1500px 宽的 2x 渲染产物，手机上显示约 390px。正文中的�
 - **第五篇**：技术全景表、量化对象与精度、PTQ/QAT、常见方法、评估清单、FlashAttention 原理与边界。
 - **第六篇**：静态/动态/连续批处理、分块 Prefill、PagedAttention、投机解码、并行策略和调度伪代码。
 - **第七篇**：九模块架构、请求路径、监控指标、五步优化法、六个误区、趋势和十二条落地建议。
+- **第八篇**：五个栈（vLLM/SGLang/TensorRT-LLM/llama.cpp/原生 PyTorch）的实验口径和单请求结果。
+- **第九篇**：并发吞吐、交互式 SLO、长上下文、前缀复用和输出一致性。
+- **第十篇**：llama.cpp 与原生 PyTorch 的代价、部署成本、选型顺序和总结。
 
 ## 排版约束
 
@@ -94,7 +112,7 @@ PNG 是 1500px 宽的 2x 渲染产物，手机上显示约 390px。正文中的�
 
 配图使用本地相对路径：Markdown 中写 `images/figNN-xxx.png`；粘贴到公众号后，如果图片没有自动带入，需要手动上传 `images/` 下的 PNG。
 
-图片是 750px 画布的 2x PNG，正文中的关键文字不小于 11px，手机上显示约 390px。
+fig01–14 是 750px 画布的 2x PNG；fig15–19 是 1500px 宽的对比图。正文中的关键文字不小于 11px，手机上显示约 390px。
 
 ## 如何粘贴到公众号
 
@@ -118,17 +136,20 @@ PNG 是 1500px 宽的 2x 渲染产物，手机上显示约 390px。正文中的�
 ```bash
 cd wechat-series
 
-# 1. 生成 14 张 SVG（会覆盖 images/*.svg）
+# 1. 生成 fig15–19（实战篇，数据来自 ../framework-benchmark/results）
+python3 make_bench_charts.py
+
+# 2. 生成 14 张 SVG（会覆盖 images/*.svg）
 python3 make_diagrams.py
 
-# 2. SVG → 2x PNG
+# 3. SVG → 2x PNG
 python3 render_diagrams.py
 
-# 3. Markdown → HTML
+# 4. Markdown → HTML
 python3 build_wechat.py
 ```
 
-依赖：`pygments`、`playwright`（Chromium）。
+依赖：`pygments`、`playwright`（Chromium）、`matplotlib`。
 
 构建器只支持有限 Markdown：标题、段落、加粗、斜体、行内代码、无序/有序列表、表格、代码块、引用、图片、分隔线。不支持嵌套列表和原始 HTML。
 
