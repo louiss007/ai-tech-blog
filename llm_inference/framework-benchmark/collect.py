@@ -15,10 +15,14 @@ RESULTS = HERE / "results"
 FIGURES = HERE / "figures"
 FIGURES.mkdir(exist_ok=True)
 
-ENGINES = ["vllm", "sglang", "trtllm"]
+ENGINES = ["vllm", "sglang", "trtllm", "llamacpp", "native"]
 LABELS = {"vllm": "vLLM 0.19.1", "sglang": "SGLang 0.5.23",
-          "trtllm": "TensorRT-LLM 1.2.1"}
-COLORS = {"vllm": "#2563EB", "sglang": "#EA580C", "trtllm": "#7C3AED"}
+          "trtllm": "TensorRT-LLM 1.2.1", "llamacpp": "llama.cpp (BF16 GGUF)",
+          "native": "PyTorch 原生 generate"}
+COLORS = {"vllm": "#2563EB", "sglang": "#EA580C", "trtllm": "#7C3AED",
+          "llamacpp": "#16A34A", "native": "#6B7280"}
+SHORT = {"vllm": "vLLM", "sglang": "SGLang", "trtllm": "TRT-LLM",
+         "llamacpp": "llama.cpp", "native": "PyTorch"}
 
 matplotlib.rcParams.update({
     "font.sans-serif": ["Noto Sans CJK JP", "Noto Sans CJK SC",
@@ -79,14 +83,13 @@ def line_chart(data, key, ylabel, title, fname, logy=False):
 
 
 def bar_chart(data, points, metric, ylabel, title, fname):
-    fig, ax = plt.subplots(figsize=(8, 4.4))
+    fig, ax = plt.subplots(figsize=(9, 4.6))
     xs = np.arange(len(points))
-    width = 0.26
-    for i, e in enumerate(ENGINES):
-        if e not in data:
-            continue
-        vals = [data[e]["points"][p][metric] for p in points]
-        ax.bar(xs + (i - 1) * width, vals, width,
+    engines = [e for e in ENGINES if e in data]
+    width = 0.8 / max(len(engines), 1)
+    for i, e in enumerate(engines):
+        vals = [data[e]["points"].get(p, {}).get(metric, np.nan) for p in points]
+        ax.bar(xs + (i - (len(engines) - 1) / 2) * width, vals, width,
                color=COLORS[e], label=LABELS[e])
     labels = [{"long_c1": "长上下文 4K\nc=1",
                "long_c4": "长上下文 4K\nc=4",
@@ -105,7 +108,8 @@ def bar_chart(data, points, metric, ylabel, title, fname):
 
 
 def prefix_chart(data):
-    engines = [e for e in ENGINES if e in data]
+    engines = [e for e in ENGINES
+               if e in data and "prefix_c1" in data[e]["points"]]
     cold, warm = [], []
     for e in engines:
         xs = data[e]["points"]["prefix_c1"]["per_request_ttft_ms"]
@@ -136,6 +140,32 @@ def prefix_chart(data):
     plt.close(fig)
 
 
+def stack_chart(data):
+    """Single-request comparison across all five stacks (3 panels)."""
+    engines = [e for e in ENGINES
+               if e in data and "chat_c1" in data[e]["points"]]
+    metrics = [("output_tps", "输出吞吐 (tokens/s)", "{:.1f}"),
+               ("ttft_p50_ms", "TTFT P50 (ms)", "{:.0f}"),
+               ("itl_p50_ms", "ITL P50 (ms/token)", "{:.1f}")]
+    fig, axes = plt.subplots(1, 3, figsize=(13, 4.4))
+    pos = np.arange(len(engines))
+    for ax, (key, ylabel, fmt) in zip(axes, metrics):
+        vals = [data[e]["points"]["chat_c1"][key] for e in engines]
+        ax.bar(pos, vals, 0.62, color=[COLORS[e] for e in engines])
+        for x, v in zip(pos, vals):
+            ax.text(x, v * 1.02, fmt.format(v), ha="center", va="bottom", fontsize=9)
+        ax.set_xticks(pos)
+        ax.set_xticklabels([SHORT[e] for e in engines], fontsize=9)
+        ax.set_ylabel(ylabel)
+        ax.set_title(ylabel.split(" (")[0], fontsize=11)
+        ax.spines[["top", "right"]].set_visible(False)
+    fig.suptitle("单请求（输入 512 / 输出 256，c=1）", fontsize=13)
+    fig.tight_layout()
+    fig.savefig(FIGURES / "fig_stacks.svg")
+    fig.savefig(FIGURES / "fig_stacks.png", dpi=200)
+    plt.close(fig)
+
+
 def main():
     data = load()
     if not data:
@@ -153,6 +183,7 @@ def main():
     bar_chart(data, ["long_c1", "long_c4"], "ttft_p95_ms",
               "TTFT P95 (ms)", "长上下文 4K 输入的 TTFT", "fig_long")
     prefix_chart(data)
+    stack_chart(data)
 
     # Summary table
     rows = ["| engine | point | ttft_p95 | itl_p95 | e2e_p95 | out_tps | rps | mem |",
@@ -166,6 +197,10 @@ def main():
             rows.append(f"| {e} | {name} | {p['ttft_p95_ms']} | {p['itl_p95_ms']} | "
                         f"{p['e2e_p95_ms']} | {p['output_tps']} | {p['request_rps']} | {mem_s} |")
     (RESULTS / "summary.md").write_text("\n".join(rows), encoding="utf-8")
+    for f in FIGURES.glob("*.svg"):
+        f.write_text("\n".join(line.rstrip() for line in
+                               f.read_text(encoding="utf-8").splitlines()) + "\n",
+                     encoding="utf-8")
     print("\n".join(rows))
     print(f"figures -> {FIGURES}")
 

@@ -20,7 +20,7 @@
 | --- | --- | --- | --- |
 | 技术长文 | `模型推理与推理加速技术详解.md` | 1896 行 / 23115 汉字 / 23 表 / 26 代码块 / 22 文献 | 原始深度版，结构最完整 |
 | 公众号连载 | `wechat-series/part1–7.md/html` | 12061 汉字 / 14 表 / 14 图 / 56 文献 | 移动端发布版，可直接粘贴 |
-| 实战对比 | `大模型推理框架实战对比.md` + `framework-benchmark/` | 548 行 / 4941 汉字 / 11 节 / 3 图 / 14 代码块 | vLLM/SGLang/TensorRT-LLM 在 Qwen2.5-14B 上的实测 |
+| 实战对比 | `大模型推理框架实战对比.md` + `framework-benchmark/` | 738 行 / 6682 汉字 / 11 节 / 5 图 / 18 代码块 | vLLM/SGLang/TensorRT-LLM/llama.cpp/原生 PyTorch 实测 |
 
 ## 2. 当前状态
 
@@ -31,8 +31,8 @@
 - 配图：14 张 SVG 源文件 + 14 张 1500px 宽 2x PNG，已逐张检查。
 - 参考文献：长文 22 条；公众号 5 / 7 / 7 / 6 / 9 / 10 / 12，共 56 条。
 - 发布：尚未在真实公众号编辑器粘贴测试，未做封面图。
-- 实战篇：新增 `大模型推理框架实战对比.md`，在 2×RTX 4090 上用 Qwen2.5-14B 对比 vLLM 0.19.1 / SGLang 0.5.23 / TensorRT-LLM 1.2.1；压测脚本、原始 JSON 和图表在 `framework-benchmark/`。
-- Git：分支 `dev_blog_20261116`；长文已在 `82c6d6f 模型推理与推理加速技术详解初版完成` 提交；`wechat-series/`、`HANDOFF.md`、`CLAUDE.md` 尚未提交。
+- 实战篇：新增 `大模型推理框架实战对比.md`，在 2×RTX 4090 上用 Qwen2.5-14B 对比 vLLM 0.19.1 / SGLang 0.5.23 / TensorRT-LLM 1.2.1 / llama.cpp b9299 / 原生 PyTorch；压测脚本、原始 JSON 和图表在 `framework-benchmark/`。
+- Git：当前分支 `dev_blog_20261128`；实战篇初版已在 `e47ead8` 提交；llama.cpp / 原生 PyTorch 扩展尚未提交。
 
 ## 3. 文件地图
 
@@ -43,12 +43,14 @@ llm_inference/
 ├── HANDOFF.md                            # 人类可读的项目交接
 ├── CLAUDE.md                             # 本文件
 ├── framework-benchmark/                  # 实战篇压测代码、结果与图表
-│   ├── bench.py / consistency.py         # 统一压测客户端 / 贪心输出对比
-│   ├── analyze.py / collect.py           # 汇总表 / 图表生成
+│   ├── bench.py / native_bench.py        # 统一压测客户端 / 原生 PyTorch 基线
+│   ├── consistency.py / analyze.py       # 贪心输出对比 / 汇总表
+│   ├── collect.py                        # 图表生成
 │   ├── run_vllm.sh / run_sglang.sh       # 两个引擎的启动脚本
-│   ├── run_trtllm.sh / run_bench.sh      # TRT-LLM 启动 / 跑完整套件
+│   ├── run_trtllm.sh / run_llamacpp.sh   # TRT-LLM / llama.cpp 启动
+│   ├── run_bench.sh                      # 跑完整套件
 │   ├── results/                          # 原始 JSON、summary.md
-│   └── figures/                          # fig_ttft/throughput/long/prefix.svg/.png
+│   └── figures/                          # fig_ttft/throughput/long/prefix/stacks.svg/.png
 └── wechat-series/
     ├── README.md                         # 公众号发布说明、配图与文献清单
     ├── part1.md / part1.html             # 第一篇：为什么又贵又慢
@@ -195,12 +197,23 @@ bash run_bench.sh sglang 30001 qwen2.5-14b
 bash run_trtllm.sh    # 端口 30002
 bash run_bench.sh trtllm 30002 Qwen2.5-14B-Instruct
 
+# llama.cpp（先转 BF16 GGUF）
+bash run_llamacpp.sh  # 端口 30003，聊天套件 CTX=32768 SLOTS=32
+POINTS=chat_c1,chat_c2,chat_c4,chat_c8,chat_c16,chat_c32 \
+  bash run_bench.sh llamacpp 30003 qwen2.5-14b
+CTX=17408 SLOTS=4 bash run_llamacpp.sh
+POINTS=long_c1,long_c4,prefix_c1,prefix_c4 \
+  bash run_bench.sh llamacpp 30003 qwen2.5-14b
+
+# 原生 PyTorch（只测 c1）
+python native_bench.py --model ... --tokenizer ... --corpus ... --out results/native.json
+
 # 汇总
 python analyze.py
 python collect.py     # 图表 -> figures/
 ```
 
-注意：TensorRT-LLM 必须用 `mpirun -np 2 trtllm-llmapi-launch` 启动，直接 `trtllm-serve --tp_size 2` 在本机 OpenMPI 4.1.2 上会卡在 MPI 初始化。
+注意：TensorRT-LLM 必须用 `mpirun -np 2 trtllm-llmapi-launch` 启动，直接 `trtllm-serve --tp_size 2` 在本机 OpenMPI 4.1.2 上会卡在 MPI 初始化；llama.cpp 用 `--split-mode layer`，`row` 在本机更慢。
 
 ## 6. 修改指南
 
@@ -287,7 +300,7 @@ python collect.py     # 图表 -> figures/
 长文：1896 行 / 23115 汉字 / 23 表 / 26 代码块 / 22 文献
 公众号：12061 汉字 / 14 表 / 15 代码或公式块 / 14 图 / 56 文献
 HTML：part1–7 均 2 图，无溢出，links=0，classes=0
-实战篇：548 行 / 4941 汉字 / 11 节 / 3 图 / 14 代码块；10 个测试点 × 3 引擎
+实战篇：738 行 / 6682 汉字 / 11 节 / 5 图 / 18 代码块；5 个栈 × 10 个测试点
 ```
 
 ## 9. 已知问题与注意事项
@@ -304,6 +317,8 @@ HTML：part1–7 均 2 图，无溢出，links=0，classes=0
 10. **`.DS_Store`**：`llm_inference/.DS_Store` 出现在 git status 中，可删除或加入 `.gitignore`。
 11. **TensorRT-LLM 多卡启动坑**：本机 OpenMPI 4.1.2 上 `MPI_Comm_spawn` 会卡住；必须用 `mpirun -np 2 trtllm-llmapi-launch trtllm-serve ...`，脚本已按此写法。
 12. **实战篇是单机 2×4090 结论**：没有 NVLink、BF16、dense 14B，不能直接外推到 H100/B200、量化或 MoE。
+13. **llama.cpp 只测 BF16 GGUF + layer split**：没有测 Q4_K_M/Q8_0 和 row/tensor split；它的量化形态会改变吞吐和显存结论。
+14. **原生 PyTorch 只测 c1**：`device_map="auto"` 没有 continuous batching，进程内计时也不包含 HTTP/detokenization，不能和引擎逐毫秒对齐。
 
 ## 10. 决策记录
 
@@ -327,5 +342,5 @@ HTML：part1–7 均 2 图，无溢出，links=0，classes=0
 6. **提交 Git**：先提交 `wechat-series/`、`HANDOFF.md`、`CLAUDE.md`，再提交封面和修订。
 7. **更新根 README**（可选）：把 `llm_inference` 加入项目索引。
 8. **收集反馈**：如果图 3/8/11/13 阅读困难，优先减少图内文字；如果第三、四篇偏短，各补一小节。
-9. **实战篇终审**：核对 5.1–5.7 的表格与 `framework-benchmark/results/*.json`；确认 TensorRT-LLM c32 的 1 次 502 已在文中说明。
+9. **实战篇终审**：核对 5.1–5.9 的表格与 `framework-benchmark/results/*.json`；确认 TensorRT-LLM c32 的 1 次 502、llama.cpp BF16 GGUF、原生 PyTorch 只测 c1 都已在文中说明。
 10. **补实战实验**：FP8/AWQ 量化、Qwen3-30B-A3B MoE、2×/4×H100、PD 分离；按 `大模型推理框架实战对比.md` 第 8 节执行。
