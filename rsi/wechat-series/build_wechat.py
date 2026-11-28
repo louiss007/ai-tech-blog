@@ -22,7 +22,7 @@ from pygments.formatters import HtmlFormatter
 from pygments.lexers import TextLexer, get_lexer_by_name
 
 BASE = Path(__file__).resolve().parent
-PARTS = ["part1", "part2", "part3", "part4", "part5"]
+PARTS = ["part1", "part2", "part3", "part4", "part5", "part6", "part7"]
 
 # ---------------------------------------------------------------- styles
 S_WRAP = (

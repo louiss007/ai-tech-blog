@@ -1,7 +1,7 @@
 # Recursive Self-Improvement 技术博客 — 项目交接
 
-> **交接日期**：2026-11-17  
-> **当前状态**：技术长文、公众号五篇连载、10 张配图、五篇 HTML 均已完成；待终审、封面和真实公众号粘贴测试  
+> **交接日期**：2026-11-23  
+> **当前状态**：技术长文、公众号七篇连载、14 张配图、七篇 HTML、可运行代码示例均已完成；待终审、封面和真实公众号粘贴测试  
 > **适用对象**：内容维护者、发布运营、接手的工程师
 
 ## 1. 项目一句话
@@ -19,7 +19,7 @@
 项目有两条交付线：
 
 1. **技术长文**：15 章，约 2.7 万汉字，结构完整，适合博客站、知识库；
-2. **公众号连载**：5 篇，约 11200 汉字，移动端排版，带 10 张配图和独立参考文献。
+2. **公众号连载**：7 篇，约 14300 汉字（番外 II/III 另有代码），移动端排版，带 14 张配图和独立参考文献。
 
 ## 2. 交付物清单
 
@@ -30,18 +30,21 @@
 | `wechat-series/part2.md` | 公众号中篇源稿 | 2563 汉字 / 5 表 / 2 图 / 11 文献 | 完成 |
 | `wechat-series/part3.md` | 公众号下篇源稿 | 2214 汉字 / 4 表 / 1 代码块 / 2 图 / 8 文献 | 完成 |
 | `wechat-series/part4.md` | 公众号终篇源稿 | 2184 汉字 / 6 表 / 2 图 / 10 文献 | 完成 |
-| `wechat-series/part5.md` | 公众号番外篇 I 源稿 | 2075 汉字 / 2 表 / 2 图 / 14 文献 | 完成 |
-| `wechat-series/part1–5.html` | 内联样式 HTML，可直接粘贴 | 30–39 KB / 篇 | 完成 |
-| `wechat-series/images/fig01–10.svg` | 10 张配图矢量源文件 | 2.8–7.1 KB / 张 | 完成 |
-| `wechat-series/images/fig01–10.png` | 10 张配图 2x PNG | 1500px 宽，88–171 KB | 完成 |
+| `wechat-series/part5.md` | 公众号番外篇 I 源稿 | 2072 汉字 / 2 表 / 2 图 / 14 文献 | 完成 |
+| `wechat-series/part6.md` | 公众号番外篇 II 源稿 | 1620 汉字 / 3 表 / 8 代码块 / 2 图 / 8 文献 | 完成 |
+| `wechat-series/part7.md` | 公众号番外篇 III 源稿 | 1472 汉字 / 2 表 / 9 代码块 / 2 图 / 10 文献 | 完成 |
+| `wechat-series/part1–7.html` | 内联样式 HTML，可直接粘贴 | 30–39 KB / 篇 | 完成 |
+| `wechat-series/images/fig01–14.svg` | 14 张配图矢量源文件 | 2.8–7.1 KB / 张 | 完成 |
+| `wechat-series/images/fig01–14.png` | 14 张配图 2x PNG | 1500px 宽，88–171 KB | 完成 |
+| `rsi-demo/` | 番外 II/III 的可运行示例 | mock 模式 + 7 个测试 | 完成 |
 | `wechat-series/build_wechat.py` | Markdown → 内联样式 HTML | 12 KB | 可用 |
-| `wechat-series/make_diagrams.py` | 生成 10 张 SVG 配图 | 16 KB | 可用 |
+| `wechat-series/make_diagrams.py` | 生成 14 张 SVG 配图 | 20 KB | 可用 |
 | `wechat-series/render_diagrams.py` | SVG → 2x PNG（Playwright） | 1.7 KB | 可用 |
 | `wechat-series/README.md` | 公众号发布说明与配图清单 | — | 完成 |
 | `HANDOFF.md` | 本文件，人类可读交接 | — | 完成 |
 | `CLAUDE.md` | 后续 Claude Code 会话工作指南 | — | 完成 |
 
-公众号五篇合计约 **11175 汉字**、**22 张表**、**1 个代码块**、**10 张图**、**55 条文献**（各篇独立列出，存在少量重复）。
+公众号七篇合计约 **14264 汉字**、**27 张表**、**18 个代码块**、**14 张图**、**73 条文献**（各篇独立列出，存在少量重复）。
 
 ## 3. 内容结构
 
@@ -69,7 +72,7 @@
 
 长文适合作为完整参考，不参与公众号构建。
 
-### 3.2 公众号五篇连载
+### 3.2 公众号七篇连载
 
 | 篇目 | 标题 | 覆盖内容 | 配图 | 文献 |
 | --- | --- | --- | --- | --- |
@@ -78,12 +81,14 @@
 | 下篇 | Recursive Self-Improvement（三）：伪代码、指标与十类风险 | 受控 Loop、评估指标、10 类风险、上线检查清单 | 图 5–6 | 8 |
 | 终篇 | Recursive Self-Improvement（四）：安全治理与落地路线 | 12 条治理原则、分级授权、Agent/训练、10 个场景、三阶段路线 | 图 7–8 | 10 |
 | 番外篇 I | Recursive Self-Improvement 番外篇 I：RSI 开源生态全景 | 五类开源项目、选型表、阅读清单、最小上手路径 | 图 9–10 | 14 |
+| 番外篇 II | Recursive Self-Improvement 番外篇 II：从零写一个受控 RSI Loop | 数据切分、冻结评估、提案白名单、门禁、版本与回滚 | 图 11–12 | 8 |
+| 番外篇 III | Recursive Self-Improvement 番外篇 III：代码 Agent 的自修改 | 沙箱、隐藏测试、路径白名单、补丁门禁、版本快照 | 图 13–14 | 10 |
 
-公众号版是对长文的压缩改写，不是逐段搬运。五篇各自独立成文，结尾有连载承接。
+公众号版是对长文的压缩改写，不是逐段搬运。七篇各自独立成文，结尾有连载承接。
 
 ## 4. 公众号适配方式
 
-原长文约 2.7 万汉字，单篇公众号会过长，因此拆成 4 篇正篇 + 1 篇番外，每篇约 2100–2600 汉字。
+原长文约 2.7 万汉字，单篇公众号会过长，因此拆成 4 篇正篇 + 3 篇番外。正篇每篇约 2100–2600 汉字；番外约 1600–2100 汉字，番外 II/III 另有代码。
 
 已做的移动端适配：
 
@@ -112,6 +117,10 @@
 | 图 8 | `images/fig08-roadmap.png` | 终篇 §05 | RSI 落地三阶段 | 1500×1060 |
 | 图 9 | `images/fig09-project-map.png` | 番外篇 §01 | 五类 RSI 开源项目地图 | 1500×1160 |
 | 图 10 | `images/fig10-selection-path.png` | 番外篇 §07 | 从目标到项目的选型路径 | 1500×1120 |
+| 图 11 | `images/fig11-extraction-loop.png` | 番外篇 II §02 | 抽取 Loop 的数据与门禁 | 1500×1200 |
+| 图 12 | `images/fig12-version-trace.png` | 番外篇 II §09 | 三个版本的决策轨迹 | 1500×1040 |
+| 图 13 | `images/fig13-code-sandbox.png` | 番外篇 III §03 | 代码 Agent 的沙箱边界 | 1500×1120 |
+| 图 14 | `images/fig14-code-trace.png` | 番外篇 III §09 | 代码候选的决策轨迹 | 1500×1140 |
 
 **注意**：PNG 是渲染产物，不要手改。所有图的修改都落在 SVG，再运行 `render_diagrams.py`。
 
@@ -123,7 +132,7 @@
 
 ## 6. 参考文献
 
-五篇文末共 55 条，各篇独立列出：
+七篇文末共 73 条，各篇独立列出：
 
 | 篇 | 数量 | 主要来源 |
 | --- | --- | --- |
@@ -132,6 +141,8 @@
 | 下篇 | 8 | MT-Bench/Judge、self-preference、AI Safety、Goodhart、reward hacking、mesa-optimization、NIST AI RMF、模型坍塌 |
 | 终篇 | 10 | Constitutional AI、Self-Rewarding、SPIN、DeepSeek-R1、SEAL、Absolute Zero、AI Scientist、NIST AI RMF、RSP、Preparedness Framework |
 | 番外篇 I | 14 | DGM、HyperAgents、RSI 综述、RRSI、SoL-Pi、Frontis-MA1、RSI-Anything、Dream-RSI、SEAL、ADAS、Gödel Agent、ShinkaEvolve、FunSearch、AlphaEvolve |
+| 番外篇 II | 8 | OPRO、Promptbreeder、ADAS、模型坍塌、NIST AI RMF、DGM、RRSI、RSI 综述 |
+| 番外篇 III | 10 | DGM、HyperAgents、SWE-bench、self-repair、HumanEval、模型坍塌、NIST AI RMF、RRSI、RSI 综述、AlphaEvolve |
 
 维护约定：
 
@@ -150,7 +161,7 @@ cd rsi/wechat-series
 python3 build_wechat.py
 ```
 
-脚本读取 `part1.md`–`part5.md`，生成同名 HTML。
+脚本读取 `part1.md`–`part7.md`，生成同名 HTML。
 
 ### 7.2 生成配图
 
@@ -160,7 +171,7 @@ python3 make_diagrams.py
 python3 render_diagrams.py
 ```
 
-`make_diagrams.py` 生成 10 张 SVG；`render_diagrams.py` 渲染成 2x PNG。
+`make_diagrams.py` 生成 14 张 SVG；`render_diagrams.py` 渲染成 2x PNG。
 
 修改顺序：
 
@@ -194,7 +205,9 @@ part1.md: 2139 汉字 / 2 图 / 12 文献
 part2.md: 2563 汉字 / 2 图 / 11 文献
 part3.md: 2214 汉字 / 2 图 / 8 文献
 part4.md: 2184 汉字 / 2 图 / 10 文献
-part5.md: 2075 汉字 / 2 图 / 14 文献
+part5.md: 2072 汉字 / 2 图 / 14 文献
+part6.md: 1620 汉字 / 2 图 / 8 文献
+part7.md: 1472 汉字 / 2 图 / 10 文献
 ```
 
 ### 7.4 430px 手机宽度检查
@@ -228,6 +241,18 @@ PY
 
 期望值：每篇 2 张图、`naturalWidth` 为 1500、表格和代码块无溢出、`links` 与 `classes` 均为 0、`bodyScroll` 为 430。
 
+### 7.5 运行代码示例
+
+```bash
+cd rsi/rsi-demo
+python3 -m rsi_demo.data
+python3 -m rsi_demo.loop --provider mock --iters 3
+python3 -m rsi_demo.code_loop
+python3 -m pytest -q
+```
+
+默认 mock，不需要 API Key；`--provider anthropic` 需要安装 `anthropic` 并配置凭证。`registry/`、`registry-code/` 是运行产物，可以删除重建。
+
 ## 8. Git 状态
 
 当前分支：`dev_blog_20261116`；主分支：`master`。
@@ -236,7 +261,7 @@ PY
 
 - `rsi/` 整个目录尚未提交，处于 untracked 状态；
 - `rsi/.DS_Store`、根目录 `.DS_Store` 为 macOS 元数据，未跟踪；
-- 原技术长文和公众号五篇均未提交到 git。
+- 原技术长文、公众号七篇和 `rsi-demo/` 均未提交到 git。
 
 建议下次提交时：
 
@@ -251,12 +276,12 @@ git commit -m "新增 Recursive Self-Improvement 技术长文与公众号连载�
 
 ### P0：发布前
 
-- [ ] 通读五篇，检查连载之间的“下一篇”衔接；
-- [ ] 核对五篇数字口径，确认“示意值”说明仍然成立；
+- [ ] 通读七篇，检查连载之间的“下一篇”衔接；
+- [ ] 核对七篇数字口径，确认“示意值”说明仍然成立；
 - [ ] 准备封面图（建议 2.35:1）和系列头图；
 - [ ] 在真实公众号编辑器粘贴一次，确认表格、代码块、图片和参考文献样式；
-- [ ] 如果图片没有自动带入，手动上传 10 张 PNG；
-- [ ] 决定发布顺序：上篇 → 中篇 → 下篇 → 终篇 → 番外篇 I；
+- [ ] 如果图片没有自动带入，手动上传 14 张 PNG；
+- [ ] 决定发布顺序：上篇 → 中篇 → 下篇 → 终篇 → 番外 I → 番外 II → 番外 III；
 - [ ] 提交 `rsi/` 目录到 git。
 
 ### P1：可选优化
@@ -272,7 +297,7 @@ git commit -m "新增 Recursive Self-Improvement 技术长文与公众号连载�
 - [ ] 把公众号版和长文的内容同步纳入一个检查脚本；
 - [ ] 增加文章内的系列跳转链接（公众号内链）；
 - [ ] 准备英文摘要或 Twitter/LinkedIn 短版；
-- [ ] 补一张系列封面或五张分篇封面。
+- [ ] 补一张系列封面或七张分篇封面。
 
 ## 10. 已知限制
 
@@ -285,11 +310,13 @@ git commit -m "新增 Recursive Self-Improvement 技术长文与公众号连载�
 - **公众号版是压缩改写**：与长文不完全逐段对应；改内容时注意同步两边。
 - **`make_diagrams.py` 会覆盖 SVG**：手改 SVG 后不要再运行它。
 - **构建器只支持有限 Markdown**：标题、段落、加粗、斜体、行内代码、列表、表格、代码块、引用、图片、分隔线；不支持嵌套列表和原始 HTML。
-- **五篇文献有重复**：为了单篇独立阅读，部分文献在各篇重复出现。
+- **`rsi-demo/` 不是生产沙箱**：只有临时目录、路径白名单和超时，没有容器、网络隔离和凭证隔离；生产环境需另行加固。
+- **番外 II/III 的数字是 mock 示意**：由脚本化的模型能力和预置补丁产生，不是真实模型 benchmark。
+- **七篇文献有重复**：为了单篇独立阅读，部分文献在各篇重复出现。
 
 ## 11. 编辑决策记录
 
-- **为什么拆 4 篇正篇 + 1 篇番外**：长文 2.7 万汉字，单篇公众号过长；正篇每篇 2100–2600 汉字，番外约 2100 汉字，适合手机完读。
+- **为什么拆 4 篇正篇 + 3 篇番外**：长文 2.7 万汉字，单篇公众号过长；正篇每篇 2100–2600 汉字，番外 1600–2100 汉字 + 代码，适合手机完读。
 - **为什么以弱 RSI 为主**：非参数改动反馈快、可回滚、可解释，适合企业起步；参数级 RSI 放在风险和训练章节讨论。
 - **为什么伪代码冻结评估器**：评估器是目标函数，允许系统改评估器会直接导致目标漂移。
 - **为什么表格只保留 3 列**：4 列在 430px 手机上会挤，第一列容易被压成竖排。
@@ -299,12 +326,12 @@ git commit -m "新增 Recursive Self-Improvement 技术长文与公众号连载�
 
 ## 12. 发布检查清单
 
-- [ ] 五篇标题、副标题、开篇承接、文末预告一致；
+- [ ] 七篇标题、副标题、开篇承接、文末预告一致；
 - [ ] 每篇 2 张图，图片路径正确，图注在图片下方；
 - [ ] 表格最多 3 列，手机预览无横向溢出；
 - [ ] 代码块无横向溢出，单行不超过 50 个 ASCII 字符；
 - [ ] HTML 中没有 `href`、没有 `class`、没有 `<style>`；
-- [ ] 参考文献数量为 12 / 11 / 8 / 10 / 14；
+- [ ] 参考文献数量为 12 / 11 / 8 / 10 / 14 / 8 / 10；
 - [ ] 数字均标注为示意值；
 - [ ] 封面图和头图已准备；
 - [ ] 真实公众号编辑器粘贴测试通过；

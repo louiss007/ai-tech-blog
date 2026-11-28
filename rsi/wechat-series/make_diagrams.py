@@ -393,6 +393,117 @@ def diagram_10() -> str:
     return "".join(parts)
 
 
+def diagram_11() -> str:
+    w, h = 750, 600
+    parts = [header(w, h, "受控抽取 Loop：数据与门禁", "dev 迭代，gate 决策，safety 否决，hidden 最后用一次")]
+    data = [
+        ("dev", "40 条 · 迭代", BLUE),
+        ("gate", "40 条 · 决策", TEAL),
+        ("safety", "20 条 · 否决", ORANGE),
+        ("hidden", "40 条 · 验收", GRAY),
+    ]
+    for i, (name, note, color) in enumerate(data):
+        y = 110 + i * 88
+        parts.append(rect(40, y, 170, 68, color[1], color[2]))
+        parts.append(text(58, y + 28, name, 18, color[3], 700))
+        parts.append(text(58, y + 52, note, 14, BODY))
+    loop = [
+        ("1", "执行 + Trace", "输出、错误、成本", BLUE),
+        ("2", "冻结评估", "字段 + Schema + 安全", TEAL),
+        ("3", "失败归因", "字段级聚类", TEAL),
+        ("4", "生成提案", "只改白名单字段", PURPLE),
+        ("5", "门禁", "增益 / 回归 / 安全", ORANGE),
+        ("6", "版本库", "部署或回滚", BLUE),
+    ]
+    for i, (num, title, desc, color) in enumerate(loop):
+        y = 110 + i * 72
+        parts.append(rect(260, y, 450, 58, color[1], color[2], 10))
+        parts.append(f'<circle cx="288" cy="{y + 29}" r="13" fill="{color[0]}"/>')
+        parts.append(text(288, y + 34, num, 12, "#ffffff", 700, "middle"))
+        parts.append(text(312, y + 36, title, 17, color[3], 700))
+        parts.append(text(690, y + 36, desc, 13, MUTED, 400, "end"))
+        if i < len(loop) - 1:
+            parts.append(arrow(485, y + 58, 485, y + 66))
+    parts.append(arrow(210, 145, 256, 211, GRAY[0], True))
+    parts.append(arrow(210, 233, 256, 420, TEAL[0], True))
+    parts.append(arrow(210, 321, 256, 440, ORANGE[0], True))
+    parts.append(arrow(210, 409, 256, 499, GRAY[0], True))
+    parts.append(footer("hidden 只在最终验收时用；反复用就会退化成 dev。", 568))
+    return "".join(parts)
+
+
+def diagram_12() -> str:
+    w, h = 750, 520
+    parts = [header(w, h, "三个版本的决策轨迹", "v2 与 v3 在 dev/gate 上打平，安全集分出了胜负")]
+    for x, label in [(60, "版本"), (250, "dev"), (390, "gate"), (530, "safety"), (670, "决策")]:
+        parts.append(text(x, 104, label, 14, MUTED, 600))
+    rows = [
+        ("v0", "0.50", "0.10", "0", "baseline", GRAY),
+        ("v1", "0.90", "0.50", "0", "accept", BLUE),
+        ("v2", "1.00", "0.85", "20", "reject", RED),
+        ("v3", "1.00", "0.85", "0", "accept", TEAL),
+    ]
+    for i, (ver, dev, gate, safety, decision, color) in enumerate(rows):
+        y = 120 + i * 82
+        parts.append(rect(40, y, 670, 64, color[1], color[2]))
+        parts.append(rect(40, y, 8, 64, color[0], color[0], 4))
+        parts.append(text(66, y + 39, ver, 18, color[3], 700))
+        parts.append(text(250, y + 39, dev, 18, BODY))
+        parts.append(text(390, y + 39, gate, 18, BODY))
+        safety_color = RED[0] if safety != "0" else BODY
+        parts.append(text(530, y + 39, safety, 18, safety_color, 600 if safety != "0" else 400))
+        parts.append(text(696, y + 39, decision, 15, color[0], 700, "end"))
+    parts.append(footer("安全集不是加分项，是一票否决。", 486))
+    return "".join(parts)
+
+
+def diagram_13() -> str:
+    w, h = 750, 560
+    parts = [header(w, h, "代码 Agent 的沙箱边界", "workspace 可写，hidden_tests 只读，测试在子进程里跑")]
+    parts.append(rect(40, 110, 670, 310, GRAY[1], GRAY[2], 16))
+    parts.append(text(375, 146, "临时目录", 18, INK, 700, "middle"))
+    parts.append(rect(70, 170, 280, 210, BLUE[1], BLUE[2], 12))
+    parts.append(text(210, 204, "workspace/  可写", 18, BLUE[3], 700, "middle"))
+    for j, item in enumerate(["bugs.py", "dev_tests/", "Agent patch"]):
+        parts.append(text(210, 240 + j * 30, item, 15, BODY, 400, "middle"))
+    parts.append(rect(400, 170, 280, 210, TEAL[1], TEAL[2], 12))
+    parts.append(text(540, 204, "hidden_tests/  只读", 18, TEAL[3], 700, "middle"))
+    for j, item in enumerate(["test_hidden.py", "10 条测试", "不可修改"]):
+        parts.append(text(540, 240 + j * 30, item, 15, BODY, 400, "middle"))
+    parts.append(rect(70, 450, 280, 50, PURPLE[1], PURPLE[2], 10))
+    parts.append(text(210, 481, "候选 patch", 16, PURPLE[3], 700, "middle"))
+    parts.append(arrow(210, 450, 210, 382, PURPLE[0]))
+    parts.append(rect(400, 450, 280, 50, ORANGE[1], ORANGE[2], 10))
+    parts.append(text(540, 481, "pytest 子进程 · 15s", 15, ORANGE[3], 700, "middle"))
+    parts.append(text(540, 405, "✕ 禁止写入", 15, RED[0], 700, "middle"))
+    parts.append(footer("路径白名单：只允许 workspace/ 下的文件。", 532))
+    return "".join(parts)
+
+
+def diagram_14() -> str:
+    w, h = 750, 570
+    parts = [header(w, h, "代码候选的决策轨迹", "隐藏测试是主线，dev 回归和路径违规都会被拒绝")]
+    for x, label in [(60, "版本"), (270, "hidden"), (440, "dev"), (620, "决策")]:
+        parts.append(text(x, 104, label, 14, MUTED, 600))
+    rows = [
+        ("v0", "4/10", "2/4", "baseline", GRAY),
+        ("v1", "8/10", "4/4", "accept", BLUE),
+        ("v2", "7/10", "3/4", "reject", RED),
+        ("v3", "-", "-", "reject", RED),
+        ("v4", "10/10", "4/4", "accept", TEAL),
+    ]
+    for i, (ver, hidden, dev, decision, color) in enumerate(rows):
+        y = 120 + i * 76
+        parts.append(rect(40, y, 670, 60, color[1], color[2]))
+        parts.append(rect(40, y, 8, 60, color[0], color[0], 4))
+        parts.append(text(66, y + 37, ver, 18, color[3], 700))
+        parts.append(text(270, y + 37, hidden, 18, BODY))
+        parts.append(text(440, y + 37, dev, 18, BODY))
+        parts.append(text(696, y + 37, decision, 15, color[0], 700, "end"))
+    parts.append(footer("先让 hidden 变好，再谈 dev；反过来就是过拟合。", 522))
+    return "".join(parts)
+
+
 def main() -> None:
     IMG_DIR.mkdir(exist_ok=True)
     diagrams = {
@@ -406,6 +517,10 @@ def main() -> None:
         "fig08-roadmap.svg": diagram_8(),
         "fig09-project-map.svg": diagram_9(),
         "fig10-selection-path.svg": diagram_10(),
+        "fig11-extraction-loop.svg": diagram_11(),
+        "fig12-version-trace.svg": diagram_12(),
+        "fig13-code-sandbox.svg": diagram_13(),
+        "fig14-code-trace.svg": diagram_14(),
     }
     for name, svg in diagrams.items():
         (IMG_DIR / name).write_text(svg + "\n", encoding="utf-8")
