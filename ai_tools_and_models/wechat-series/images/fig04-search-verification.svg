@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="600" viewBox="0 0 750 600">
+  <rect width="750" height="600" fill="#ffffff"/>
+  <g font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif">
+    <text x="375.0" y="44" font-size="28" fill="#0f172a" font-weight="700" text-anchor="middle">搜索型 AI 的可信度链路</text>
+    <text x="375.0" y="74" font-size="15" fill="#64748b" font-weight="400" text-anchor="middle">先检索、再生成；引用是线索，不是证据</text>
+
+    <text x="30" y="110" font-size="13" fill="#64748b" font-weight="700" text-anchor="start">一条链路</text>
+    <rect x="24" y="126" width="126" height="92" rx="12" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="36" y="148" font-size="11" fill="#2563eb" font-weight="700" text-anchor="start">01</text>
+    <text x="36" y="172" font-size="16" fill="#1e3a8a" font-weight="700" text-anchor="start">查询改写</text>
+    <text x="36" y="198" font-size="11" fill="#64748b" font-weight="400" text-anchor="start">理解问题</text>
+    <text x="151" y="178" font-size="15" fill="#94a3b8" font-weight="700" text-anchor="start">→</text>
+    <rect x="168" y="126" width="126" height="92" rx="12" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="180" y="148" font-size="11" fill="#2563eb" font-weight="700" text-anchor="start">02</text>
+    <text x="180" y="172" font-size="16" fill="#1e3a8a" font-weight="700" text-anchor="start">多源召回</text>
+    <text x="180" y="198" font-size="11" fill="#64748b" font-weight="400" text-anchor="start">网页与文档</text>
+    <text x="295" y="178" font-size="15" fill="#94a3b8" font-weight="700" text-anchor="start">→</text>
+    <rect x="312" y="126" width="126" height="92" rx="12" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="324" y="148" font-size="11" fill="#2563eb" font-weight="700" text-anchor="start">03</text>
+    <text x="324" y="172" font-size="16" fill="#1e3a8a" font-weight="700" text-anchor="start">阅读摘录</text>
+    <text x="324" y="198" font-size="11" fill="#64748b" font-weight="400" text-anchor="start">只取相关段落</text>
+    <text x="439" y="178" font-size="15" fill="#94a3b8" font-weight="700" text-anchor="start">→</text>
+    <rect x="456" y="126" width="126" height="92" rx="12" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="468" y="148" font-size="11" fill="#2563eb" font-weight="700" text-anchor="start">04</text>
+    <text x="468" y="172" font-size="16" fill="#1e3a8a" font-weight="700" text-anchor="start">生成答案</text>
+    <text x="468" y="198" font-size="11" fill="#64748b" font-weight="400" text-anchor="start">组织语言</text>
+    <text x="583" y="178" font-size="15" fill="#94a3b8" font-weight="700" text-anchor="start">→</text>
+    <rect x="600" y="126" width="126" height="92" rx="12" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="612" y="148" font-size="11" fill="#2563eb" font-weight="700" text-anchor="start">05</text>
+    <text x="612" y="172" font-size="16" fill="#1e3a8a" font-weight="700" text-anchor="start">附上引用</text>
+    <text x="612" y="198" font-size="11" fill="#64748b" font-weight="400" text-anchor="start">链接与出处</text>
+    <text x="26" y="246" font-size="11" fill="#b45309" font-weight="400" text-anchor="start">改写丢条件</text>
+    <text x="170" y="246" font-size="11" fill="#b45309" font-weight="400" text-anchor="start">来源质量差</text>
+    <text x="314" y="246" font-size="11" fill="#b45309" font-weight="400" text-anchor="start">只读开头</text>
+    <text x="458" y="246" font-size="11" fill="#b45309" font-weight="400" text-anchor="start">拼接不同来源</text>
+    <text x="602" y="246" font-size="11" fill="#b45309" font-weight="400" text-anchor="start">引用错挂</text>
+    <text x="30" y="300" font-size="13" fill="#64748b" font-weight="700" text-anchor="start">三查</text>
+    <rect x="33" y="318" width="216" height="118" rx="12" fill="#fffbeb" stroke="#fcd34d"/>
+    <text x="47" y="346" font-size="18" fill="#92400e" font-weight="700" text-anchor="start">查来源</text>
+    <text x="47" y="374" font-size="13" fill="#334155" font-weight="400" text-anchor="start">谁发布的？一手还是二手</text>
+    <text x="47" y="404" font-size="11" fill="#64748b" font-weight="400" text-anchor="start">警惕：营销号、聚合站、无署名</text>
+    <rect x="267" y="318" width="216" height="118" rx="12" fill="#f0fdfa" stroke="#99f6e4"/>
+    <text x="281" y="346" font-size="18" fill="#115e59" font-weight="700" text-anchor="start">查日期</text>
+    <text x="281" y="374" font-size="13" fill="#334155" font-weight="400" text-anchor="start">发布时间、版本、生效日期</text>
+    <text x="281" y="404" font-size="11" fill="#64748b" font-weight="400" text-anchor="start">警惕：旧文当新文、法规不标版本</text>
+    <rect x="501" y="318" width="216" height="118" rx="12" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="515" y="346" font-size="18" fill="#1e3a8a" font-weight="700" text-anchor="start">查原文</text>
+    <text x="515" y="374" font-size="13" fill="#334155" font-weight="400" text-anchor="start">结论句在不在原文里</text>
+    <text x="515" y="404" font-size="11" fill="#64748b" font-weight="400" text-anchor="start">警惕：链接失效、原文无此句</text>
+    <rect x="28" y="462" width="694" height="66" rx="12" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="375" y="490" font-size="16" fill="#1e3a8a" font-weight="700" text-anchor="middle">能点回原文的，才算证据；点不回去的，只是线索。</text>
+    <text x="375" y="514" font-size="12" fill="#64748b" font-weight="400" text-anchor="middle">关键结论抽查 3–5 条，旧版本与转载不算独立来源</text>
+        <text x="375" y="570" font-size="14" fill="#64748b" font-weight="400" text-anchor="middle">答案质量 ≈ 检索质量 × 阅读质量 × 生成质量</text>
+  </g>
+</svg>

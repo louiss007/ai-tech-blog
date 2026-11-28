@@ -1,0 +1,3 @@
+AI models used: OpenAI GPT, Anthropic Claude, and additional specialized models (for search, automation, and AI routing).
+
+Model routing strategy: Notion uses intelligent model routing in the background to analyze the user prompt and automatically match tasks with the most suitable language model (e.g., using OpenAI GPT for writing, reasoning, and coding; using Anthropic Claude for long documents and summarization).

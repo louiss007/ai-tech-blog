@@ -1,0 +1,5 @@
+- License: Information not on the page.
+- Parameter count: 27B
+- Context length: 262,144 natively and extensible up to 1,000,000 tokens.
+- Release date: August 2026
+- Is it open weights: Information not on the page (though it mentions "Qwen open-model family" and "model weights").

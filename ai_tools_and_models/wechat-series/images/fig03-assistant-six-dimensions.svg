@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="550" viewBox="0 0 750 550">
+  <rect width="750" height="550" fill="#ffffff"/>
+  <g font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif">
+    <text x="375.0" y="44" font-size="28" fill="#0f172a" font-weight="700" text-anchor="middle">通用对话助手的六个评估维度</text>
+    <text x="375.0" y="74" font-size="15" fill="#64748b" font-weight="400" text-anchor="middle">先按任务分工，再按维度比较；不要用同一个助手做所有事</text>
+
+    <text x="30" y="108" font-size="13" fill="#64748b" font-weight="700" text-anchor="start">六个维度</text>
+    <rect x="33" y="124" width="216" height="120" rx="12" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="47" y="146" font-size="12" fill="#2563eb" font-weight="700" text-anchor="start">01</text>
+    <text x="47" y="170" font-size="17" fill="#1e3a8a" font-weight="700" text-anchor="start">长文档与文件</text>
+    <text x="47" y="196" font-size="14" fill="#334155" font-weight="400" text-anchor="start">能不能读完、读准？</text>
+    <text x="47" y="222" font-size="12" fill="#64748b" font-weight="400" text-anchor="start">上传成功 ≠ 读完</text>
+    <rect x="267" y="124" width="216" height="120" rx="12" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="281" y="146" font-size="12" fill="#2563eb" font-weight="700" text-anchor="start">02</text>
+    <text x="281" y="170" font-size="17" fill="#1e3a8a" font-weight="700" text-anchor="start">联网与搜索</text>
+    <text x="281" y="196" font-size="14" fill="#334155" font-weight="400" text-anchor="start">能不能查到、给出处？</text>
+    <text x="281" y="222" font-size="12" fill="#64748b" font-weight="400" text-anchor="start">有引用 ≠ 支持结论</text>
+    <rect x="501" y="124" width="216" height="120" rx="12" fill="#f0fdfa" stroke="#99f6e4"/>
+    <text x="515" y="146" font-size="12" fill="#0f766e" font-weight="700" text-anchor="start">03</text>
+    <text x="515" y="170" font-size="17" fill="#115e59" font-weight="700" text-anchor="start">上下文与记忆</text>
+    <text x="515" y="196" font-size="14" fill="#334155" font-weight="400" text-anchor="start">能不能记住项目与偏好？</text>
+    <text x="515" y="222" font-size="12" fill="#64748b" font-weight="400" text-anchor="start">上下文长 ≠ 记得住</text>
+    <rect x="33" y="262" width="216" height="120" rx="12" fill="#f0fdfa" stroke="#99f6e4"/>
+    <text x="47" y="284" font-size="12" fill="#0f766e" font-weight="700" text-anchor="start">04</text>
+    <text x="47" y="308" font-size="17" fill="#115e59" font-weight="700" text-anchor="start">生态与工具</text>
+    <text x="47" y="334" font-size="14" fill="#334155" font-weight="400" text-anchor="start">能不能接文档、代码、插件？</text>
+    <text x="47" y="360" font-size="12" fill="#64748b" font-weight="400" text-anchor="start">功能多 ≠ 用得上</text>
+    <rect x="267" y="262" width="216" height="120" rx="12" fill="#fffbeb" stroke="#fcd34d"/>
+    <text x="281" y="284" font-size="12" fill="#d97706" font-weight="700" text-anchor="start">05</text>
+    <text x="281" y="308" font-size="17" fill="#92400e" font-weight="700" text-anchor="start">价格与限额</text>
+    <text x="281" y="334" font-size="14" fill="#334155" font-weight="400" text-anchor="start">高频使用会不会被限？</text>
+    <text x="281" y="360" font-size="12" fill="#64748b" font-weight="400" text-anchor="start">免费 ≠ 够用</text>
+    <rect x="501" y="262" width="216" height="120" rx="12" fill="#fffbeb" stroke="#fcd34d"/>
+    <text x="515" y="284" font-size="12" fill="#d97706" font-weight="700" text-anchor="start">06</text>
+    <text x="515" y="308" font-size="17" fill="#92400e" font-weight="700" text-anchor="start">隐私与数据</text>
+    <text x="515" y="334" font-size="14" fill="#334155" font-weight="400" text-anchor="start">资料会不会被留存或训练？</text>
+    <text x="515" y="360" font-size="12" fill="#64748b" font-weight="400" text-anchor="start">关闭训练 ≠ 零留存</text>
+    <text x="30" y="422" font-size="13" fill="#64748b" font-weight="700" text-anchor="start">选择顺序</text>
+    <rect x="37" y="436" width="160" height="44" rx="10" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="51" y="464" font-size="13" fill="#2563eb" font-weight="700" text-anchor="start">1</text>
+    <text x="71" y="464" font-size="14" fill="#1e3a8a" font-weight="700" text-anchor="start">任务</text>
+    <rect x="209" y="436" width="160" height="44" rx="10" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="223" y="464" font-size="13" fill="#2563eb" font-weight="700" text-anchor="start">2</text>
+    <text x="243" y="464" font-size="14" fill="#1e3a8a" font-weight="700" text-anchor="start">六维评估</text>
+    <rect x="381" y="436" width="160" height="44" rx="10" fill="#f0fdfa" stroke="#99f6e4"/>
+    <text x="395" y="464" font-size="13" fill="#0f766e" font-weight="700" text-anchor="start">3</text>
+    <text x="415" y="464" font-size="14" fill="#115e59" font-weight="700" text-anchor="start">四周试用</text>
+    <rect x="553" y="436" width="160" height="44" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="567" y="464" font-size="13" fill="#64748b" font-weight="700" text-anchor="start">4</text>
+    <text x="587" y="464" font-size="14" fill="#334155" font-weight="700" text-anchor="start">一主一备</text>
+        <text x="375" y="520" font-size="14" fill="#64748b" font-weight="400" text-anchor="middle">通用助手是默认入口，不是企业知识库，也不是批量自动化工具。</text>
+  </g>
+</svg>

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="764" viewBox="0 0 750 764">
+  <rect width="750" height="764" fill="#ffffff"/>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/></marker></defs>
+  <g font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif">
+    <text x="375.0" y="44" font-size="28" fill="#0f172a" font-weight="700" text-anchor="middle">模型与应用链路图</text>
+    <text x="375.0" y="74" font-size="15" fill="#64748b" font-weight="400" text-anchor="middle">模型只是六层中的一层：从入口、编排、检索到治理与评测</text>
+
+    <text x="30" y="108" font-size="13" fill="#64748b" font-weight="700" text-anchor="start">应用六层</text>
+    <rect x="30" y="120" width="132" height="46" rx="12" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="46" y="148" font-size="15" fill="#1e3a8a" font-weight="700" text-anchor="start">交互层</text>
+    <text x="180" y="148" font-size="14" fill="#334155" font-weight="400" text-anchor="start">网页 / App / IDE / 语音：用户从哪里进入</text>
+    <rect x="30" y="174" width="132" height="46" rx="12" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="46" y="202" font-size="15" fill="#1e3a8a" font-weight="700" text-anchor="start">编排层</text>
+    <text x="180" y="202" font-size="14" fill="#334155" font-weight="400" text-anchor="start">Prompt / Workflow / Agent / MCP：决定步骤与工具</text>
+    <rect x="30" y="228" width="132" height="46" rx="12" fill="#f0fdfa" stroke="#99f6e4"/>
+    <text x="46" y="256" font-size="15" fill="#115e59" font-weight="700" text-anchor="start">检索层</text>
+    <text x="180" y="256" font-size="14" fill="#334155" font-weight="400" text-anchor="start">解析 / 切分 / Embedding / 向量库 / Reranker：找对上下文</text>
+    <rect x="30" y="282" width="132" height="46" rx="12" fill="#fffbeb" stroke="#fcd34d"/>
+    <text x="46" y="310" font-size="15" fill="#92400e" font-weight="700" text-anchor="start">模型层</text>
+    <text x="180" y="310" font-size="14" fill="#334155" font-weight="400" text-anchor="start">通用 / 推理 / 多模态 / 生成 / 检索：生成与判断</text>
+    <rect x="30" y="336" width="132" height="46" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="46" y="364" font-size="15" fill="#334155" font-weight="700" text-anchor="start">治理层</text>
+    <text x="180" y="364" font-size="14" fill="#334155" font-weight="400" text-anchor="start">账号 / 权限 / 日志 / 脱敏 / 审计：守住数据边界</text>
+    <rect x="30" y="390" width="132" height="46" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="46" y="418" font-size="15" fill="#334155" font-weight="700" text-anchor="start">评测层</text>
+    <text x="180" y="418" font-size="14" fill="#334155" font-weight="400" text-anchor="start">评测集 / Trace / 成本 / 反馈：知道到底好不好</text>
+    <text x="30" y="474" font-size="13" fill="#64748b" font-weight="700" text-anchor="start">两条核心链路</text>
+    <rect x="30" y="488" width="330" height="150" rx="12" fill="#f0fdfa" stroke="#99f6e4"/>
+    <text x="48" y="516" font-size="15" fill="#115e59" font-weight="700" text-anchor="start">RAG：先检索，再生成</text>
+    <text x="48" y="544" font-size="14" fill="#334155" font-weight="400" text-anchor="start">文档 → 解析 → 切分</text>
+    <text x="48" y="566" font-size="14" fill="#334155" font-weight="400" text-anchor="start">→ 向量化 → 召回 → 精排</text>
+    <text x="48" y="588" font-size="14" fill="#334155" font-weight="400" text-anchor="start">→ 生成 → 引用 / 拒答</text>
+    <text x="48" y="620" font-size="13" fill="#64748b" font-weight="400" text-anchor="start">解决「知道什么」</text>
+    <rect x="390" y="488" width="330" height="150" rx="12" fill="#f5f3ff" stroke="#c4b5fd"/>
+    <text x="408" y="516" font-size="15" fill="#5b21b6" font-weight="700" text-anchor="start">Agent：目标驱动的循环</text>
+    <text x="408" y="544" font-size="14" fill="#334155" font-weight="400" text-anchor="start">目标 → 计划 → 工具调用</text>
+    <text x="408" y="566" font-size="14" fill="#334155" font-weight="400" text-anchor="start">→ 观察 → 反思 → 继续/结束</text>
+    <text x="408" y="588" font-size="14" fill="#334155" font-weight="400" text-anchor="start">高风险动作 → 人工审批</text>
+    <text x="408" y="620" font-size="13" fill="#64748b" font-weight="400" text-anchor="start">解决「做什么」</text>
+    <text x="30" y="672" font-size="13" fill="#64748b" font-weight="700" text-anchor="start">选型顺序</text>
+    <rect x="44" y="686" width="120" height="40" rx="10" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="104" y="711" font-size="14" fill="#1e3a8a" font-weight="700" text-anchor="middle">任务</text>
+    <text x="172" y="711" font-size="13" fill="#64748b" font-weight="400" text-anchor="middle">→</text>
+    <rect x="180" y="686" width="120" height="40" rx="10" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="240" y="711" font-size="14" fill="#1e3a8a" font-weight="700" text-anchor="middle">工具形态</text>
+    <text x="308" y="711" font-size="13" fill="#64748b" font-weight="400" text-anchor="middle">→</text>
+    <rect x="316" y="686" width="120" height="40" rx="10" fill="#fffbeb" stroke="#fcd34d"/>
+    <text x="376" y="711" font-size="14" fill="#92400e" font-weight="700" text-anchor="middle">模型</text>
+    <text x="444" y="711" font-size="13" fill="#64748b" font-weight="400" text-anchor="middle">→</text>
+    <rect x="452" y="686" width="120" height="40" rx="10" fill="#f0fdfa" stroke="#99f6e4"/>
+    <text x="512" y="711" font-size="14" fill="#115e59" font-weight="700" text-anchor="middle">部署</text>
+    <text x="580" y="711" font-size="13" fill="#64748b" font-weight="400" text-anchor="middle">→</text>
+    <rect x="588" y="686" width="120" height="40" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="648" y="711" font-size="14" fill="#334155" font-weight="700" text-anchor="middle">评测</text>
+        <text x="375" y="750" font-size="14" fill="#64748b" font-weight="400" text-anchor="middle">先任务，后工具；先小规模验证，再扩大投入。多数生产问题出在检索、治理与评测。</text>
+  </g>
+</svg>

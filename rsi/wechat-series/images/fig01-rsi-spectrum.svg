@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="560" viewBox="0 0 750 560">
+  <rect width="750" height="560" fill="#ffffff"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#d97706"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+  <g font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif">
+    <text x="375" y="46" font-size="28" fill="#0f172a" font-weight="700" text-anchor="middle">从反思到 RSI：四个层级</text>
+    <text x="375" y="76" font-size="15" fill="#64748b" font-weight="400" text-anchor="middle">越往下，改动越持久，验证和治理要求越高</text>
+<text x="650" y="101" font-size="13" fill="#94a3b8" font-weight="400" text-anchor="end">RSI 强度</text><rect x="40" y="112" width="670" height="82" rx="12" fill="#eff6ff" stroke="#bfdbfe"/><rect x="40" y="112" width="8" height="82" rx="4" fill="#2563eb" stroke="#2563eb"/><circle cx="78" cy="153" r="18" fill="#2563eb"/><text x="78" y="159" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">1</text><text x="112" y="146" font-size="20" fill="#1e3a8a" font-weight="700" text-anchor="start">任务内反思</text><text x="112" y="173" font-size="15" fill="#334155" font-weight="400" text-anchor="start">当前会话内检查、重试、修正；不持久。例：Self-Refine</text><text x="690" y="159" font-size="14" fill="#2563eb" font-weight="600" text-anchor="end">弱</text><rect x="40" y="212" width="670" height="82" rx="12" fill="#f0fdfa" stroke="#99f6e4"/><rect x="40" y="212" width="8" height="82" rx="4" fill="#0f766e" stroke="#0f766e"/><circle cx="78" cy="253" r="18" fill="#0f766e"/><text x="78" y="259" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">2</text><text x="112" y="246" font-size="20" fill="#115e59" font-weight="700" text-anchor="start">跨任务记忆</text><text x="112" y="273" font-size="15" fill="#334155" font-weight="400" text-anchor="start">经验写入记忆或技能库；影响后续任务。例：Reflexion</text><text x="690" y="259" font-size="14" fill="#0f766e" font-weight="600" text-anchor="end">弱</text><rect x="40" y="312" width="670" height="82" rx="12" fill="#fffbeb" stroke="#fcd34d"/><rect x="40" y="312" width="8" height="82" rx="4" fill="#d97706" stroke="#d97706"/><circle cx="78" cy="353" r="18" fill="#d97706"/><text x="78" y="359" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">3</text><text x="112" y="346" font-size="20" fill="#92400e" font-weight="700" text-anchor="start">跨版本优化</text><text x="112" y="373" font-size="15" fill="#334155" font-weight="400" text-anchor="start">Prompt、RAG、Workflow 形成新版本；需评估和灰度。</text><text x="690" y="359" font-size="14" fill="#d97706" font-weight="600" text-anchor="end">中</text><rect x="40" y="412" width="670" height="82" rx="12" fill="#f5f3ff" stroke="#c4b5fd"/><rect x="40" y="412" width="8" height="82" rx="4" fill="#7c3aed" stroke="#7c3aed"/><circle cx="78" cy="453" r="18" fill="#7c3aed"/><text x="78" y="459" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">4</text><text x="112" y="446" font-size="20" fill="#5b21b6" font-weight="700" text-anchor="start">递归改进</text><text x="112" y="473" font-size="15" fill="#334155" font-weight="400" text-anchor="start">改搜索器、归因器、评估器；需冻结锚点和强门禁。</text><text x="690" y="459" font-size="14" fill="#7c3aed" font-weight="600" text-anchor="end">强</text>    <text x="375" y="528" font-size="14" fill="#64748b" font-weight="400" text-anchor="middle">不是越高级越好：越往下，越需要评估、版本、权限和回滚。</text>
+  </g>
+</svg>
+

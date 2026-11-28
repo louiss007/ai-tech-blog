@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="600" viewBox="0 0 750 600">
+  <rect width="750" height="600" fill="#ffffff"/>
+  <g font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif">
+    <text x="375.0" y="44" font-size="28" fill="#0f172a" font-weight="700" text-anchor="middle">AI 写作工具链：从素材到定稿</text>
+    <text x="375.0" y="74" font-size="15" fill="#64748b" font-weight="400" text-anchor="middle">AI 负责结构和草稿，人负责观点、事实和判断</text>
+
+    <text x="30" y="110" font-size="13" fill="#64748b" font-weight="700" text-anchor="start">一条写作流程</text>
+    <rect x="24" y="126" width="126" height="92" rx="12" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="36" y="148" font-size="11" fill="#2563eb" font-weight="700" text-anchor="start">01</text>
+    <text x="36" y="172" font-size="16" fill="#1e3a8a" font-weight="700" text-anchor="start">素材与事实表</text>
+    <text x="36" y="198" font-size="11" fill="#64748b" font-weight="400" text-anchor="start">先锁数字</text>
+    <text x="151" y="178" font-size="15" fill="#94a3b8" font-weight="700" text-anchor="start">→</text>
+    <rect x="168" y="126" width="126" height="92" rx="12" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="180" y="148" font-size="11" fill="#2563eb" font-weight="700" text-anchor="start">02</text>
+    <text x="180" y="172" font-size="16" fill="#1e3a8a" font-weight="700" text-anchor="start">提纲</text>
+    <text x="180" y="198" font-size="11" fill="#64748b" font-weight="400" text-anchor="start">先立观点</text>
+    <text x="295" y="178" font-size="15" fill="#94a3b8" font-weight="700" text-anchor="start">→</text>
+    <rect x="312" y="126" width="126" height="92" rx="12" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="324" y="148" font-size="11" fill="#2563eb" font-weight="700" text-anchor="start">03</text>
+    <text x="324" y="172" font-size="16" fill="#1e3a8a" font-weight="700" text-anchor="start">初稿</text>
+    <text x="324" y="198" font-size="11" fill="#64748b" font-weight="400" text-anchor="start">一次成段</text>
+    <text x="439" y="178" font-size="15" fill="#94a3b8" font-weight="700" text-anchor="start">→</text>
+    <rect x="456" y="126" width="126" height="92" rx="12" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="468" y="148" font-size="11" fill="#2563eb" font-weight="700" text-anchor="start">04</text>
+    <text x="468" y="172" font-size="16" fill="#1e3a8a" font-weight="700" text-anchor="start">改写</text>
+    <text x="468" y="198" font-size="11" fill="#64748b" font-weight="400" text-anchor="start">去 AI 味</text>
+    <text x="583" y="178" font-size="15" fill="#94a3b8" font-weight="700" text-anchor="start">→</text>
+    <rect x="600" y="126" width="126" height="92" rx="12" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="612" y="148" font-size="11" fill="#2563eb" font-weight="700" text-anchor="start">05</text>
+    <text x="612" y="172" font-size="16" fill="#1e3a8a" font-weight="700" text-anchor="start">核查</text>
+    <text x="612" y="198" font-size="11" fill="#64748b" font-weight="400" text-anchor="start">回原文</text>
+    <text x="26" y="246" font-size="11" fill="#b45309" font-weight="400" text-anchor="start">事实没锁住</text>
+    <text x="170" y="246" font-size="11" fill="#b45309" font-weight="400" text-anchor="start">正确但没观点</text>
+    <text x="314" y="246" font-size="11" fill="#b45309" font-weight="400" text-anchor="start">空话 + 丢数字</text>
+    <text x="458" y="246" font-size="11" fill="#b45309" font-weight="400" text-anchor="start">改着改着改事实</text>
+    <text x="602" y="246" font-size="11" fill="#b45309" font-weight="400" text-anchor="start">数字对不上</text>
+    <text x="30" y="300" font-size="13" fill="#64748b" font-weight="700" text-anchor="start">三条赛道</text>
+    <rect x="33" y="318" width="216" height="118" rx="12" fill="#fffbeb" stroke="#fcd34d"/>
+    <text x="47" y="346" font-size="14" fill="#d97706" font-weight="700" text-anchor="start">付费首选</text>
+    <text x="47" y="378" font-size="17" fill="#92400e" font-weight="700" text-anchor="start">Claude Pro</text>
+    <text x="47" y="408" font-size="11" fill="#64748b" font-weight="400" text-anchor="start">备选：Kimi Pro / Copilot</text>
+    <rect x="267" y="318" width="216" height="118" rx="12" fill="#f0fdfa" stroke="#99f6e4"/>
+    <text x="281" y="346" font-size="14" fill="#0f766e" font-weight="700" text-anchor="start">免费首选</text>
+    <text x="281" y="378" font-size="17" fill="#115e59" font-weight="700" text-anchor="start">DeepSeek</text>
+    <text x="281" y="408" font-size="11" fill="#64748b" font-weight="400" text-anchor="start">备选：豆包 / Kimi 免费版</text>
+    <rect x="501" y="318" width="216" height="118" rx="12" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="515" y="346" font-size="14" fill="#2563eb" font-weight="700" text-anchor="start">开源首选</text>
+    <text x="515" y="378" font-size="13" fill="#1e3a8a" font-weight="700" text-anchor="start">Open WebUI + Qwen3.8 27B</text>
+    <text x="515" y="408" font-size="11" fill="#64748b" font-weight="400" text-anchor="start">备选：DeepSeek V4 Pro</text>
+    <rect x="28" y="462" width="694" height="66" rx="12" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="375" y="490" font-size="16" fill="#1e3a8a" font-weight="700" text-anchor="middle">能发布的标准：每个数字能回到素材，每个观点有人负责。</text>
+    <text x="375" y="514" font-size="12" fill="#64748b" font-weight="400" text-anchor="middle">先抽事实表，再让 AI 写；不新增素材之外的细节</text>
+        <text x="375" y="570" font-size="14" fill="#64748b" font-weight="400" text-anchor="middle">写作工具会换，流程不会：事实 → 提纲 → 初稿 → 改写 → 核查</text>
+  </g>
+</svg>

@@ -1,0 +1,4 @@
+pydantic>=2.0
+pytest>=8.0
+# optional, only for --provider anthropic
+# anthropic>=1.0

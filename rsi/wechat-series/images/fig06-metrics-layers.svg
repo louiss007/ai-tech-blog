@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="480" viewBox="0 0 750 480">
+  <rect width="750" height="480" fill="#ffffff"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#d97706"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+  <g font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif">
+    <text x="375" y="46" font-size="28" fill="#0f172a" font-weight="700" text-anchor="middle">指标分三层看</text>
+    <text x="375" y="76" font-size="15" fill="#64748b" font-weight="400" text-anchor="middle">主指标决定选谁，护栏指标决定能不能上</text>
+<rect x="210" y="116" width="330" height="76" rx="12" fill="#eff6ff" stroke="#bfdbfe"/><rect x="210" y="116" width="8" height="76" rx="4" fill="#2563eb" stroke="#2563eb"/><text x="238" y="147" font-size="19" fill="#1e3a8a" font-weight="700" text-anchor="start">主指标</text><text x="238" y="173" font-size="14" fill="#334155" font-weight="400" text-anchor="start">成功率 / 准确率 / 完成率</text><text x="522" y="160" font-size="13" fill="#2563eb" font-weight="600" text-anchor="end">决定选谁</text><rect x="150" y="214" width="450" height="76" rx="12" fill="#fffbeb" stroke="#fcd34d"/><rect x="150" y="214" width="8" height="76" rx="4" fill="#d97706" stroke="#d97706"/><text x="178" y="245" font-size="19" fill="#92400e" font-weight="700" text-anchor="start">护栏指标</text><text x="178" y="271" font-size="14" fill="#334155" font-weight="400" text-anchor="start">回归 / 安全 / 成本 / 延迟</text><text x="582" y="258" font-size="13" fill="#d97706" font-weight="600" text-anchor="end">一票否决</text><rect x="90" y="312" width="570" height="76" rx="12" fill="#f8fafc" stroke="#e2e8f0"/><rect x="90" y="312" width="8" height="76" rx="4" fill="#64748b" stroke="#64748b"/><text x="118" y="343" font-size="19" fill="#334155" font-weight="700" text-anchor="start">诊断指标</text><text x="118" y="369" font-size="14" fill="#334155" font-weight="400" text-anchor="start">归因准确率 / Trace 完整率 / 过拟合率</text><text x="642" y="356" font-size="13" fill="#64748b" font-weight="600" text-anchor="end">定位问题</text>    <text x="375" y="440" font-size="14" fill="#64748b" font-weight="400" text-anchor="middle">报告均值 + 置信区间 + 样本量；按任务类型分段，不只看总分。</text>
+  </g>
+</svg>
+

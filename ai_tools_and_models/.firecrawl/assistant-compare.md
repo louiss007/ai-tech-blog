@@ -1,0 +1,1 @@
+The provided page does not contain information about Chinese.

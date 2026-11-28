@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模型推理与推理加速（四）：推理慢在哪？五层瓶颈与一张排查表</title>
+</head>
+<body style="margin:0;padding:0;background:#ffffff;">
+<section style="max-width:677px;margin:0 auto;padding:24px 20px 48px;background:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;font-size:16px;line-height:1.8;color:#374151;letter-spacing:0.4px;">
+<h1 style="margin:0 0 18px;font-size:24px;line-height:1.45;font-weight:700;color:#111827;letter-spacing:0.5px;">模型推理与推理加速（四）：推理慢在哪？五层瓶颈与一张排查表</h1>
+<blockquote style="margin:18px 0;padding:14px 18px;background:#f0f7ff;border-left:4px solid #2563eb;border-radius:0 6px 6px 0;color:#1e3a5f;font-size:15px;line-height:1.8;"><p style="margin:0 0 10px;">不要问“为什么慢”，要问“慢在哪一段”</p><p style="margin:0;">适合读者：正在排查线上延迟、吞吐和 OOM 问题的工程师</p></blockquote>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">“推理太慢了。”</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">这句话不是诊断，只是症状。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">同样表现为慢，可能是排队、Tokenization、Prefill、Decode、后处理，也可能是网络或网关。不同原因对应完全不同的优化手段，方向错了，投入越多越糟。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">这一篇把推理性能拆成五层：计算、显存、带宽、调度、服务。最后给出一张症状对照表。</p>
+<h2 style="margin:40px 0 16px;padding-left:12px;border-left:5px solid #2563eb;font-size:20px;line-height:1.5;font-weight:700;color:#0f172a;">01 | 计算瓶颈</h2>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">计算瓶颈主要出现在 Prefill 和高并发 Decode。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">四个热点：</p>
+<ul style="margin:0 0 18px;padding-left:24px;color:#374151;"><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">矩阵乘法：QKV 投影、输出投影、FFN 线性层；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">FFN：参数量约占 2/3，Prefill 的绝对大头；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">Attention：短上下文占比小，长上下文按平方增长；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">输出层：词表很大时，Decode 每步都要算一遍。</li></ul>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">判断方法：看 GPU 的 SM 利用率、Tensor Core 利用率、MFU。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">如果 MFU 高但延迟仍高，说明计算量本身太大，要考虑更小模型、FP8、缩短上下文，而不是继续堆卡。</p>
+<h2 style="margin:40px 0 16px;padding-left:12px;border-left:5px solid #2563eb;font-size:20px;line-height:1.5;font-weight:700;color:#0f172a;">02 | 显存容量瓶颈</h2>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">显存占用不是只有权重：</p>
+<div style="margin:22px 0;border-radius:8px;overflow-x:auto;background:#272822;"><pre style="margin:0;padding:16px 18px;font-size:12px;line-height:1.7;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;color:#f8f8f2;white-space:pre-wrap;word-break:break-word;"><code>总显存 ≈ 权重 + KV Cache + 激活
+        + 工作区 + 框架开销 + 碎片</code></pre></div>
+<ul style="margin:0 0 18px;padding-left:24px;color:#374151;"><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">权重：参数量乘精度字节数，70B FP16 约 140GB；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">KV Cache：长上下文和高并发下可能超过权重；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">激活：Prefill 时较大，Decode 时很小；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">工作区：cuBLAS workspace、通信 buffer、CUDA Graph 空间；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">碎片：静态和动态分配都会产生。</li></ul>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">工程上通常要预留 10% 到 20% 的显存余量。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">“显存利用率 95%”不是好事，而是事故前兆。长请求或流量尖峰一来，就是 OOM。</p>
+<h2 style="margin:40px 0 16px;padding-left:12px;border-left:5px solid #2563eb;font-size:20px;line-height:1.5;font-weight:700;color:#0f172a;">03 | 显存带宽瓶颈：Decode 的核心</h2>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">这是最容易被误判的一层。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">FP16、batch=1 时，每生成一个 Token，要读取全部权重 <code style="padding:2px 6px;border-radius:4px;background:#f1f5f9;color:#be123c;font-size:14px;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;">2P</code> 字节，计算 <code style="padding:2px 6px;border-radius:4px;background:#f1f5f9;color:#be123c;font-size:14px;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;">2P</code> FLOPs，算术强度约 1 FLOP/byte。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">H100 的 BF16 算力约 989 TFLOPS，HBM 带宽约 3.35TB/s，机器平衡点约 295 FLOP/byte。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">单请求 Decode 的算术强度只有平衡点的 1/300。GPU 99% 以上的算力在闲置，时间花在等显存。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">怎么判断？</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;"><strong style="color:#111827;font-weight:600;">GPU 利用率很低，显存带宽利用率很高，TPOT 下不去。</strong></p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">这时加算力没用，应该优先量化、GQA、减少 KV 读取、增大 batch。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">增大 batch 能让权重读一次服务多个 Token，提升算术强度。但 batch 受 KV 容量限制，也会增加单步时间。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">这就是吞吐和延迟的根本张力。</p>
+<h2 style="margin:40px 0 16px;padding-left:12px;border-left:5px solid #2563eb;font-size:20px;line-height:1.5;font-weight:700;color:#0f172a;">04 | 调度瓶颈</h2>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">请求一异构，调度就难。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;"><strong style="color:#111827;font-weight:600;">长度差异。</strong> 一个 8K 输入、2K 输出的请求，和一个 200 输入、50 输出的请求放一起，短请求要等长请求。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;"><strong style="color:#111827;font-weight:600;">队头阻塞。</strong> 静态 batch 的完成时间由最慢的请求决定，短请求的用户体验被牺牲。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;"><strong style="color:#111827;font-weight:600;">动态拼批。</strong> 请求到达时间不同、长度不同，如何在不浪费显存的前提下拼 batch，是在线装箱问题。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;"><strong style="color:#111827;font-weight:600;">流式输出。</strong> 每个 Token 都要及时推送，调度器不能靠“攒一批再返回”来优化。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;"><strong style="color:#111827;font-weight:600;">抢占恢复。</strong> 显存不足时要换出请求，恢复时还要保证状态一致。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">判断方法：看 queue time 占总延迟的比例。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">如果 P99 主要是排队，优先扩容或改调度，而不是优化模型。</p>
+<h2 style="margin:40px 0 16px;padding-left:12px;border-left:5px solid #2563eb;font-size:20px;line-height:1.5;font-weight:700;color:#0f172a;">05 | 服务层瓶颈</h2>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">模型之外的环节，在高 QPS 下经常成为主角：</p>
+<ul style="margin:0 0 18px;padding-left:24px;color:#374151;"><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">网络延迟：跨地域、TLS 握手、HTTP 配置不当；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">序列化：大 JSON 的解析和生成；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">Tokenizer：正则分词、特殊 Token、超长文本分块；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">网关：鉴权、限流、日志、审计串行执行；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">负载均衡：按连接数而不是按负载分发；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">多租户：一个大客户的批量任务挤占所有人。</li></ul>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">一个常见现象：GPU 利用率不高，但 P99 很高。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">原因往往不是模型慢，而是 GPU 在等 CPU，或者请求在网关排队。</p>
+<h2 style="margin:40px 0 16px;padding-left:12px;border-left:5px solid #2563eb;font-size:20px;line-height:1.5;font-weight:700;color:#0f172a;">06 | 端到端延迟怎么拆</h2>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">排查第一步，永远是把延迟拆开：</p>
+<div style="margin:22px 0;border-radius:8px;overflow-x:auto;background:#272822;"><pre style="margin:0;padding:16px 18px;font-size:12px;line-height:1.7;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;color:#f8f8f2;white-space:pre-wrap;word-break:break-word;"><code>E2E = 网络
+    + 网关排队
+    + 鉴权
+    + Tokenization
+    + 调度排队
+    + Prefill
+    + Decode
+    + 后处理
+    + 网络回传</code></pre></div>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">具体做法：</p>
+<ol start="1" style="margin:0 0 18px;padding-left:24px;color:#374151;"><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">在客户端、网关、引擎三处打时间戳，用 trace_id 串联；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">每个阶段分别统计 P50、P95、P99；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">Prefill 和 Decode 分开计时；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">区分模型时间和非模型时间；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">在真实流量分布下压测。</li></ol>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">举个例子。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">一次请求端到端 3.2 秒，其中网关排队 300ms、分词 20ms、调度排队 200ms、Prefill 400ms、Decode 2.2 秒、后处理 30ms、网络 50ms。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">结论很清楚：Decode 占 69%，排队也占了 500ms。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">先优化 Decode，比如量化和批处理；再处理排队，比如扩容和调度。这比直接换模型更有效。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">如果非模型时间超过 20%，先优化服务层，收益通常比换模型更快。</p>
+<figure style="margin:24px 0;text-align:center;"><img src="images/fig07-latency-breakdown.png" alt="延迟拆解" style="width:100%;max-width:100%;border-radius:8px;display:block;margin:0 auto;"></figure>
+<p style="margin:22px 0;font-size:14px;line-height:1.8;color:#64748b;text-align:center;">图 7：3.2 秒请求的延迟拆解，Decode 约占七成。</p>
+<h2 style="margin:40px 0 16px;padding-left:12px;border-left:5px solid #2563eb;font-size:20px;line-height:1.5;font-weight:700;color:#0f172a;">07 | 症状对照表</h2>
+<div style="margin:22px 0;overflow-x:auto;"><table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;line-height:1.65;color:#374151;"><thead><tr><th style="padding:8px 10px;border:1px solid #e5e7eb;background:#f1f5f9;color:#111827;font-weight:600;text-align:left;word-break:break-word;width:31%;">现象</th><th style="padding:8px 10px;border:1px solid #e5e7eb;background:#f1f5f9;color:#111827;font-weight:600;text-align:left;word-break:break-word;width:33%;">最可能原因</th><th style="padding:8px 10px;border:1px solid #e5e7eb;background:#f1f5f9;color:#111827;font-weight:600;text-align:left;word-break:break-word;width:36%;">优先动作</th></tr></thead><tbody><tr><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">TTFT 高，TPOT 正常</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">排队、分词、Prefill</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">看 queue time，开 Prefix Cache</td></tr><tr><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;background:#fafafa;">TTFT 正常，TPOT 高</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;background:#fafafa;">Decode 带宽、KV 读取</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;background:#fafafa;">量化，增大 batch，查 GQA</td></tr><tr><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">两者都高，GPU 利用率低</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">调度、批处理不足</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">上连续批处理，查 batch 组成</td></tr><tr><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;background:#fafafa;">P99 远高于 P50</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;background:#fafafa;">长请求、队头阻塞、抖动</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;background:#fafafa;">隔离长请求，限制输出长度</td></tr><tr><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">周期性 OOM</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">KV 峰值、碎片</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">分页 KV，限并发，留余量</td></tr><tr><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;background:#fafafa;">吞吐上不去但延迟正常</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;background:#fafafa;">并发不足、限流、负载不均</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;background:#fafafa;">提并发，查负载均衡</td></tr><tr><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">GPU 利用率低但带宽高</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">Decode 带宽瓶颈</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">量化权重和 KV</td></tr></tbody></table></div>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">这张表不能替代 tracing，但能帮你快速缩小范围。</p>
+<figure style="margin:24px 0;text-align:center;"><img src="images/fig08-five-bottlenecks.png" alt="五层瓶颈" style="width:100%;max-width:100%;border-radius:8px;display:block;margin:0 auto;"></figure>
+<p style="margin:22px 0;font-size:14px;line-height:1.8;color:#64748b;text-align:center;">图 8：五层瓶颈的排查顺序，从用户等待查到资源占用。</p>
+<h2 style="margin:40px 0 16px;padding-left:12px;border-left:5px solid #2563eb;font-size:20px;line-height:1.5;font-weight:700;color:#0f172a;">08 | 排查顺序</h2>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">建议按这个顺序走：</p>
+<ol start="1" style="margin:0 0 18px;padding-left:24px;color:#374151;"><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">先看 queue time，确认是不是容量或调度问题；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">再看 Tokenization 和网关，排除非模型开销；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">再看 Prefill 和 Decode 的占比；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">最后看 GPU 利用率和显存带宽，判断是算力还是带宽；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">用真实长度分布复现，不要只用固定 512 Token 的合成请求。</li></ol>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">很多“模型慢”的案子，最后发现是排队、分词或序列化。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">还有一个扩容判断：如果 queue time 高、GPU 利用率也高，说明容量真的不够，扩容是对的；如果 queue time 高但 GPU 利用率低，说明调度或服务层有问题，扩容只是把浪费放大。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">先把账算清，再谈优化。</p>
+<h2 style="margin:40px 0 16px;padding-left:12px;border-left:5px solid #2563eb;font-size:20px;line-height:1.5;font-weight:700;color:#0f172a;">09 | 小结</h2>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">计算、显存容量、显存带宽、调度、服务，是五层不同的瓶颈。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">Prefill 更多受算力限制，Decode 更多受带宽限制，长上下文受容量限制，高并发受调度限制，高 QPS 受服务层限制。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">下一篇进入加速技术：量化和 FlashAttention，分别解决带宽和注意力 IO 的问题。</p>
+<p style="margin:22px 0;font-size:14px;line-height:1.8;color:#64748b;text-align:center;">下一篇：加速技术全景，从量化到 FlashAttention</p>
+<h2 style="margin:40px 0 16px;padding-left:12px;border-left:5px solid #2563eb;font-size:20px;line-height:1.5;font-weight:700;color:#0f172a;">参考文献</h2>
+<ol start="1" style="margin:0 0 18px;padding-left:24px;color:#374151;"><li style="margin:0 0 10px;line-height:1.75;font-size:14px;color:#475569;text-align:left;">Pope, R., et al. Efficiently Scaling Transformer Inference. MLSys 2023.</li><li style="margin:0 0 10px;line-height:1.75;font-size:14px;color:#475569;text-align:left;">Yu, G.-I., et al. Orca: A Distributed Serving System for Transformer-Based Generative Models. OSDI 2022.</li><li style="margin:0 0 10px;line-height:1.75;font-size:14px;color:#475569;text-align:left;">Kwon, W., et al. Efficient Memory Management for Large Language Model Serving with PagedAttention. SOSP 2023.</li><li style="margin:0 0 10px;line-height:1.75;font-size:14px;color:#475569;text-align:left;">Agrawal, A., et al. Taming Throughput-Latency Tradeoff in LLM Inference with Sarathi-Serve. OSDI 2024.</li><li style="margin:0 0 10px;line-height:1.75;font-size:14px;color:#475569;text-align:left;">Zhong, Y., et al. DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving. OSDI 2024.</li><li style="margin:0 0 10px;line-height:1.75;font-size:14px;color:#475569;text-align:left;">Qin, R., et al. Mooncake: A KVCache-centric Disaggregated Architecture for LLM Serving. arXiv:2407.00079, 2024.</li></ol>
+</section>
+</body>
+</html>
