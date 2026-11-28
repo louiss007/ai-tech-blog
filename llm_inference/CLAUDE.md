@@ -14,12 +14,13 @@
 - 量化、FlashAttention、PagedAttention、Continuous Batching、Speculative Decoding 分别解决带宽、注意力 IO、显存碎片、调度利用率、串行步数问题，不能互相替代；
 - 生产优化目标是“在给定 SLO 下满足体验的每 Token 成本”，必须基于真实流量分布，而不是单一 benchmark。
 
-项目有两条交付线：
+项目有三条交付线：
 
 | 版本 | 文件 | 规模 | 用途 |
 | --- | --- | --- | --- |
 | 技术长文 | `模型推理与推理加速技术详解.md` | 1896 行 / 23115 汉字 / 23 表 / 26 代码块 / 22 文献 | 原始深度版，结构最完整 |
 | 公众号连载 | `wechat-series/part1–7.md/html` | 12061 汉字 / 14 表 / 14 图 / 56 文献 | 移动端发布版，可直接粘贴 |
+| 实战对比 | `大模型推理框架实战对比.md` + `framework-benchmark/` | 548 行 / 4941 汉字 / 11 节 / 3 图 / 14 代码块 | vLLM/SGLang/TensorRT-LLM 在 Qwen2.5-14B 上的实测 |
 
 ## 2. 当前状态
 
@@ -30,6 +31,7 @@
 - 配图：14 张 SVG 源文件 + 14 张 1500px 宽 2x PNG，已逐张检查。
 - 参考文献：长文 22 条；公众号 5 / 7 / 7 / 6 / 9 / 10 / 12，共 56 条。
 - 发布：尚未在真实公众号编辑器粘贴测试，未做封面图。
+- 实战篇：新增 `大模型推理框架实战对比.md`，在 2×RTX 4090 上用 Qwen2.5-14B 对比 vLLM 0.19.1 / SGLang 0.5.23 / TensorRT-LLM 1.2.1；压测脚本、原始 JSON 和图表在 `framework-benchmark/`。
 - Git：分支 `dev_blog_20261116`；长文已在 `82c6d6f 模型推理与推理加速技术详解初版完成` 提交；`wechat-series/`、`HANDOFF.md`、`CLAUDE.md` 尚未提交。
 
 ## 3. 文件地图
@@ -37,8 +39,16 @@
 ```text
 llm_inference/
 ├── 模型推理与推理加速技术详解.md          # 技术长文（唯一长文源稿）
+├── 大模型推理框架实战对比.md              # 实战对比文章（唯一实战正文）
 ├── HANDOFF.md                            # 人类可读的项目交接
 ├── CLAUDE.md                             # 本文件
+├── framework-benchmark/                  # 实战篇压测代码、结果与图表
+│   ├── bench.py / consistency.py         # 统一压测客户端 / 贪心输出对比
+│   ├── analyze.py / collect.py           # 汇总表 / 图表生成
+│   ├── run_vllm.sh / run_sglang.sh       # 两个引擎的启动脚本
+│   ├── run_trtllm.sh / run_bench.sh      # TRT-LLM 启动 / 跑完整套件
+│   ├── results/                          # 原始 JSON、summary.md
+│   └── figures/                          # fig_ttft/throughput/long/prefix.svg/.png
 └── wechat-series/
     ├── README.md                         # 公众号发布说明、配图与文献清单
     ├── part1.md / part1.html             # 第一篇：为什么又贵又慢
@@ -78,6 +88,8 @@ llm_inference/
 ## 4. 唯一事实来源
 
 - **长文**：`模型推理与推理加速技术详解.md`。所有长文内容修改只发生在这里。
+- **实战篇正文**：`大模型推理框架实战对比.md`。所有实战篇内容修改只发生在这里；引用数据时以 `framework-benchmark/results/*.json` 为准。
+- **压测代码与结果**：`framework-benchmark/bench.py` 是统一客户端；`results/*.json` 是原始数据；`figures/` 由 `collect.py` 生成，不要手改图表。
 - **公众号正文**：`wechat-series/part1.md`–`part7.md`。公众号版是独立压缩改写，不是从长文自动拆分。
 - **配图生成器**：`wechat-series/make_diagrams.py`。14 张 SVG 都由它生成；如果手改了某张 SVG，不要再运行它，否则会被覆盖。
 - **配图源文件**：`wechat-series/images/*.svg`。PNG 由 `render_diagrams.py` 生成。
@@ -166,6 +178,30 @@ PY
 
 期望值：每篇 2 张图、`naturalWidth` 为 1500、表格和代码块无溢出、`links` 与 `classes` 均为 0、`bodyScroll` 为 430。
 
+### 5.3 实战篇压测
+
+```bash
+cd framework-benchmark
+
+# 一次只启动一个引擎（两个 4090 会被 TP=2 占满）
+bash run_vllm.sh      # 端口 30000
+# 另开终端
+bash run_bench.sh vllm 30000 qwen2.5-14b
+
+# 换引擎前先停掉上一个
+bash run_sglang.sh    # 端口 30001
+bash run_bench.sh sglang 30001 qwen2.5-14b
+
+bash run_trtllm.sh    # 端口 30002
+bash run_bench.sh trtllm 30002 Qwen2.5-14B-Instruct
+
+# 汇总
+python analyze.py
+python collect.py     # 图表 -> figures/
+```
+
+注意：TensorRT-LLM 必须用 `mpirun -np 2 trtllm-llmapi-launch` 启动，直接 `trtllm-serve --tp_size 2` 在本机 OpenMPI 4.1.2 上会卡在 MPI 初始化。
+
 ## 6. 修改指南
 
 ### 6.1 改长文
@@ -243,6 +279,7 @@ PY
 - [ ] 术语一致：TTFT、TPOT、ITL、Prefill、Decode、KV Cache、Continuous Batching、PagedAttention、Speculative Decoding；
 - [ ] 数字口径一致：70B / 80 层 / 8 KV 头 / FP16 / 8K 2.6GB / 32 并发 84GB；
 - [ ] 图注编号与 `README.md` 配图清单一致。
+- [ ] 实战篇表格数字与 `framework-benchmark/results/*.json` 一致，图表由 `collect.py` 重新生成后检查无文字重叠。
 
 当前基线：
 
@@ -250,6 +287,7 @@ PY
 长文：1896 行 / 23115 汉字 / 23 表 / 26 代码块 / 22 文献
 公众号：12061 汉字 / 14 表 / 15 代码或公式块 / 14 图 / 56 文献
 HTML：part1–7 均 2 图，无溢出，links=0，classes=0
+实战篇：548 行 / 4941 汉字 / 11 节 / 3 图 / 14 代码块；10 个测试点 × 3 引擎
 ```
 
 ## 9. 已知问题与注意事项
@@ -264,6 +302,8 @@ HTML：part1–7 均 2 图，无溢出，links=0，classes=0
 8. **Git 未提交**：`wechat-series/`、`HANDOFF.md`、`CLAUDE.md` 未跟踪；长文已在 `82c6d6f` 提交。
 9. **根 README 未索引**：`ai-tech-blog/README.md` 目前没有 `llm_inference` 条目，可选补上。
 10. **`.DS_Store`**：`llm_inference/.DS_Store` 出现在 git status 中，可删除或加入 `.gitignore`。
+11. **TensorRT-LLM 多卡启动坑**：本机 OpenMPI 4.1.2 上 `MPI_Comm_spawn` 会卡住；必须用 `mpirun -np 2 trtllm-llmapi-launch trtllm-serve ...`，脚本已按此写法。
+12. **实战篇是单机 2×4090 结论**：没有 NVLink、BF16、dense 14B，不能直接外推到 H100/B200、量化或 MoE。
 
 ## 10. 决策记录
 
@@ -287,3 +327,5 @@ HTML：part1–7 均 2 图，无溢出，links=0，classes=0
 6. **提交 Git**：先提交 `wechat-series/`、`HANDOFF.md`、`CLAUDE.md`，再提交封面和修订。
 7. **更新根 README**（可选）：把 `llm_inference` 加入项目索引。
 8. **收集反馈**：如果图 3/8/11/13 阅读困难，优先减少图内文字；如果第三、四篇偏短，各补一小节。
+9. **实战篇终审**：核对 5.1–5.7 的表格与 `framework-benchmark/results/*.json`；确认 TensorRT-LLM c32 的 1 次 502 已在文中说明。
+10. **补实战实验**：FP8/AWQ 量化、Qwen3-30B-A3B MoE、2×/4×H100、PD 分离；按 `大模型推理框架实战对比.md` 第 8 节执行。
