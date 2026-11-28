@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the four WeChat Markdown sources into inline-styled HTML.
+"""Render the WeChat Markdown sources into inline-styled HTML.
 
 The Markdown files are the source of truth. This script only reads them
 and writes the matching .html files. It deliberately supports a small
@@ -22,7 +22,7 @@ from pygments.formatters import HtmlFormatter
 from pygments.lexers import TextLexer, get_lexer_by_name
 
 BASE = Path(__file__).resolve().parent
-PARTS = [f"part{i}" for i in range(1, 8)]
+PARTS = [f"part{i}" for i in range(1, 11)]
 
 # ---------------------------------------------------------------- styles
 S_WRAP = (
