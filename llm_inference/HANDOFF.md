@@ -42,17 +42,17 @@
 | `wechat-series/README.md` | 公众号发布说明、配图清单、构建方法 | — | 完成 |
 | `HANDOFF.md` | 本文件，人类可读交接 | — | 完成 |
 | `CLAUDE.md` | 后续 Claude Code 会话工作指南 | — | 完成 |
-| `大模型推理框架实战对比.md` | 实战篇：vLLM/SGLang/TensorRT-LLM 实测 | 548 行 / 4941 汉字 / 3 图 / 14 代码块 | 完成，未提交 |
-| `framework-benchmark/` | 压测脚本、原始 JSON、图表 | 3 个引擎 × 10 个测试点 | 完成，未提交 |
+| `大模型推理框架实战对比.md` | 实战篇：5 个栈实测 | 738 行 / 6682 汉字 / 5 图 / 18 代码块 | 完成，未提交 |
+| `framework-benchmark/` | 压测脚本、原始 JSON、图表 | 5 个栈 × 10 个测试点 | 完成，未提交 |
 
 公众号七篇合计约 **12061 汉字**、**14 张表**、**15 段代码/公式块**、**14 张图**、**56 条文献**（各篇独立列出，存在少量重复）。
 
 ### 2.1 实战篇摘要
 
 - 环境：2 × RTX 4090 24GB（无 NVLink），Qwen2.5-14B-Instruct BF16，TP=2，8K 上下文。
-- 引擎：vLLM 0.19.1 / SGLang 0.5.23 / TensorRT-LLM 1.2.1（PyTorch 后端）。
-- 关键结果：单请求约 56 tok/s；32 并发 915 / 906 / 876 tok/s；前缀命中 TTFT 48–53ms（约 7×）；4K 输入 c4 TTFT 2157 / 2635 / 3495ms。
-- 工程结论：三个引擎在这套硬件上差距小于 5%；TensorRT-LLM 的主要代价在 MPI 启动链路；同模型不同引擎的贪心输出会分叉。
+- 栈：vLLM 0.19.1 / SGLang 0.5.23 / TensorRT-LLM 1.2.1（PyTorch 后端）/ llama.cpp b9299（BF16 GGUF）/ 原生 PyTorch + Transformers。
+- 关键结果：三引擎单请求约 56 tok/s，llama.cpp 31.9，原生 27.1；32 并发 915 / 906 / 876，llama.cpp 459；前缀命中 48–53ms（llama.cpp 63.5）；4K c4 TTFT 2157 / 2635 / 3495 / 2865ms。
+- 工程结论：三个引擎在这套硬件上差距小于 5%；不用框架单请求只慢约 2×，但并发能力差很多；TensorRT-LLM 的主要代价在 MPI 启动链路；同模型不同引擎的贪心输出会分叉。
 - 原始数据：`framework-benchmark/results/`；图表：`framework-benchmark/figures/`。
 
 ## 3. 内容结构
