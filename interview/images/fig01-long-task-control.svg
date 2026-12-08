@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="470" viewBox="0 0 750 470">
+  <defs>
+    <marker id="arrow-red" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#dc2626"/>
+    </marker>
+    <marker id="arrow-blue" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrow-purple" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#7c3aed"/>
+    </marker>
+  </defs>
+
+  <rect width="750" height="470" fill="#ffffff"/>
+
+  <g font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif">
+    <text x="375" y="38" text-anchor="middle" font-size="26" font-weight="700" fill="#0f172a">长任务为什么会失控</text>
+    <text x="375" y="62" text-anchor="middle" font-size="14" fill="#64748b">跑偏是状态漂移，死循环是无法收敛</text>
+    <line x1="30" y1="82" x2="720" y2="82" stroke="#e2e8f0" stroke-width="1"/>
+
+    <!-- 左侧：跑偏 -->
+    <rect x="30" y="95" width="330" height="210" rx="14" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
+    <text x="50" y="125" font-size="17" font-weight="700" fill="#b91c1c">跑偏：状态漂移</text>
+
+    <rect x="46" y="148" width="58" height="38" rx="8" fill="#ffffff" stroke="#fca5a5"/>
+    <text x="75" y="172" text-anchor="middle" font-size="12.5" fill="#7f1d1d">目标</text>
+    <line x1="104" y1="167" x2="124" y2="167" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arrow-red)"/>
+
+    <rect x="126" y="148" width="58" height="38" rx="8" fill="#ffffff" stroke="#fca5a5"/>
+    <text x="155" y="172" text-anchor="middle" font-size="12.5" fill="#7f1d1d">步骤1</text>
+    <line x1="184" y1="167" x2="204" y2="167" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arrow-red)"/>
+
+    <rect x="206" y="148" width="58" height="38" rx="8" fill="#ffffff" stroke="#fca5a5"/>
+    <text x="235" y="172" text-anchor="middle" font-size="12.5" fill="#7f1d1d">步骤2</text>
+    <line x1="264" y1="167" x2="284" y2="167" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arrow-red)"/>
+
+    <rect x="286" y="148" width="58" height="38" rx="8" fill="#ffffff" stroke="#fca5a5"/>
+    <text x="315" y="172" text-anchor="middle" font-size="12.5" fill="#7f1d1d">结论</text>
+
+    <text x="195" y="218" text-anchor="middle" font-size="13" fill="#b91c1c">约束丢失 → 错误累积 → 结论离题</text>
+    <text x="195" y="244" text-anchor="middle" font-size="11.5" fill="#64748b">每一步都看似合理，整体已不是原任务</text>
+    <text x="195" y="268" text-anchor="middle" font-size="11.5" fill="#64748b">典型信号：关键约束在后几步消失</text>
+
+    <!-- 右侧：死循环 -->
+    <rect x="390" y="95" width="330" height="210" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+    <text x="410" y="125" font-size="17" font-weight="700" fill="#1d4ed8">死循环：无法收敛</text>
+
+    <rect x="410" y="148" width="78" height="38" rx="8" fill="#ffffff" stroke="#93c5fd"/>
+    <text x="449" y="172" text-anchor="middle" font-size="12.5" fill="#1e3a8a">动作 A</text>
+    <line x1="488" y1="167" x2="510" y2="167" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+
+    <rect x="513" y="148" width="78" height="38" rx="8" fill="#ffffff" stroke="#93c5fd"/>
+    <text x="552" y="172" text-anchor="middle" font-size="12.5" fill="#1e3a8a">观察</text>
+    <line x1="591" y1="167" x2="613" y2="167" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+
+    <rect x="616" y="148" width="78" height="38" rx="8" fill="#ffffff" stroke="#93c5fd"/>
+    <text x="655" y="172" text-anchor="middle" font-size="12.5" fill="#1e3a8a">动作 B</text>
+
+    <path d="M655 186 L655 208 Q655 214 649 214 L455 214 Q449 214 449 208 L449 186"
+          fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-dasharray="5 5" marker-end="url(#arrow-purple)"/>
+    <text x="552" y="236" text-anchor="middle" font-size="13" fill="#1d4ed8">A → B → A 振荡</text>
+    <text x="552" y="260" text-anchor="middle" font-size="13" fill="#1d4ed8">重复调用 · 计划膨胀 · 拒绝收尾</text>
+    <text x="552" y="284" text-anchor="middle" font-size="11.5" fill="#64748b">步数涨得很快，但状态没有前进</text>
+
+    <!-- 底部：四层控制 -->
+    <rect x="30" y="330" width="160" height="94" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="46" y="358" font-size="15" font-weight="700" fill="#1d4ed8">目标状态</text>
+    <text x="46" y="382" font-size="12" fill="#475569">任务契约</text>
+    <text x="46" y="402" font-size="12" fill="#475569">完成判据</text>
+
+    <rect x="205" y="330" width="160" height="94" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="221" y="358" font-size="15" font-weight="700" fill="#0f766e">进展度量</text>
+    <text x="221" y="382" font-size="12" fill="#475569">新增事实</text>
+    <text x="221" y="402" font-size="12" fill="#475569">子任务完成</text>
+
+    <rect x="380" y="330" width="160" height="94" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="396" y="358" font-size="15" font-weight="700" fill="#b45309">硬边界</text>
+    <text x="396" y="382" font-size="12" fill="#475569">步数 · 时间</text>
+    <text x="396" y="402" font-size="12" fill="#475569">Token · 金额</text>
+
+    <rect x="555" y="330" width="160" height="94" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="571" y="358" font-size="15" font-weight="700" fill="#6d28d9">降级交付</text>
+    <text x="571" y="382" font-size="12" fill="#475569">部分结果</text>
+    <text x="571" y="402" font-size="12" fill="#475569">缺口清单</text>
+
+    <text x="375" y="452" text-anchor="middle" font-size="13" fill="#64748b">控制手段要写进代码和状态，而不是只写进提示词</text>
+  </g>
+</svg>

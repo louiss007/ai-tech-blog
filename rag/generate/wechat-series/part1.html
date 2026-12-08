@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAG 生成（一）：检索对了，为什么答案还是错？</title>
+</head>
+<body style="margin:0;padding:0;background:#ffffff;">
+<section style="max-width:677px;margin:0 auto;padding:24px 20px 48px;background:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;font-size:16px;line-height:1.8;color:#374151;letter-spacing:0.4px;">
+<h1 style="margin:0 0 18px;font-size:24px;line-height:1.45;font-weight:700;color:#111827;letter-spacing:0.5px;">RAG 生成（一）：检索对了，为什么答案还是错？</h1>
+<blockquote style="margin:18px 0;padding:14px 18px;background:#f0f7ff;border-left:4px solid #2563eb;border-radius:0 6px 6px 0;color:#1e3a5f;font-size:15px;line-height:1.8;"><p style="margin:0 0 10px;">从三个“证据明明召回、答案却不对”的现场说起</p><p style="margin:0;">适合读者：已经做完检索、正在处理答案质量的工程师</p></blockquote>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">先看三个很常见的现场。</p>
+<h2 style="margin:40px 0 16px;padding-left:12px;border-left:5px solid #2563eb;font-size:20px;line-height:1.5;font-weight:700;color:#0f172a;">01 | 三个“检索对了但答错”的现场</h2>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">第一个现场，来自运维知识库。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">用户问：“生产环境连接池的最大连接数建议设多少？”</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">检索召回了 12 个块，组装时按分数从高到低拼接。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">真正包含参数表的块排在第 8 位，夹在两段故障排查日志中间。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">模型回答：“建议设置为 5。”</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">它看到了“开发环境 pool_size=5”，但没把“生产环境 CPU 核数 × 2–4”和表头关联起来。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">问题不在检索，而在上下文的顺序和结构。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">模型不是数据库，它不会自动 join 回被切走的表头。它只能看到上下文里的顺序和分组。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">第二个现场，来自合同问答。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">用户问：“逾期交付的违约金上限是多少？”</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">模型回答：“累计不超过合同总价的 10% [2]。”</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">答案是对的，但 <span style="padding:2px 6px;border-radius:4px;background:#f1f5f9;color:#be123c;font-size:14px;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;">[2]</span> 指向“交付定义”条款，真正支撑 10% 的是 <span style="padding:2px 6px;border-radius:4px;background:#f1f5f9;color:#be123c;font-size:14px;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;">[1]</span>。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">用户点开引用，发现对不上，信任度立刻下降。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">问题不在答案，而在引用校验缺失。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">第三个现场，来自尽调。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">用户问：“这份合同有没有约定数据跨境传输？”</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">检索没有召回相关条款，模型仍然回答：</p>
+<section style="margin:22px 0;padding:16px 18px;border-radius:8px;background-color:#272822;color:#f8f8f2;font-size:12px;line-height:1.7;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;white-space:pre-wrap;word-break:break-word;">合同第 7.3 条约定，跨境传输需提前 30 天通知。</section>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">这句话很具体，但第 7.3 条根本不存在。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">问题不在检索，而在模型没有被约束“证据不足时要拒答”。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">三个现场的共同点是：证据要么没被组织好，要么没被校验，要么根本没被约束。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">它们都不是检索召回率的问题。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">三个现场对应三个不同的环节：</p>
+<div style="margin:22px 0;overflow-x:auto;"><table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;line-height:1.65;color:#374151;"><thead><tr><th style="padding:8px 10px;border:1px solid #e5e7eb;background:#f1f5f9;color:#111827;font-weight:600;text-align:left;word-break:break-word;width:30%;">案例</th><th style="padding:8px 10px;border:1px solid #e5e7eb;background:#f1f5f9;color:#111827;font-weight:600;text-align:left;word-break:break-word;width:30%;">失败环节</th><th style="padding:8px 10px;border:1px solid #e5e7eb;background:#f1f5f9;color:#111827;font-weight:600;text-align:left;word-break:break-word;width:40%;">修法</th></tr></thead><tbody><tr><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">证据在但没用</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">上下文组装</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">去重、排序、结构化</td></tr><tr><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;background:#fafafa;">答案对但引用错</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;background:#fafafa;">引用校验</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;background:#fafafa;">存在、归属、支撑</td></tr><tr><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">证据不足仍编造</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">幻觉控制</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">拒答、约束、验证</td></tr></tbody></table></div>
+<h2 style="margin:40px 0 16px;padding-left:12px;border-left:5px solid #2563eb;font-size:20px;line-height:1.5;font-weight:700;color:#0f172a;">02 | 从检索结果到上下文窗口</h2>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">RAG 的在线链路可以简化成：</p>
+<section style="margin:22px 0;padding:16px 18px;border-radius:8px;background-color:#272822;color:#f8f8f2;font-size:12px;line-height:1.7;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;white-space:pre-wrap;word-break:break-word;">查询 → 召回 → 重排 → 上下文组装<br>     → 生成 → 引用校验 → 输出</section>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">很多团队把“重排完 top-k”直接拼进 prompt，跳过了“上下文组装”。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">但检索结果和模型看到的上下文，是两回事。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">检索结果是候选集，上下文是最终呈递给模型的证据集合。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">两者的区别：</p>
+<div style="margin:22px 0;overflow-x:auto;"><table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;line-height:1.65;color:#374151;"><thead><tr><th style="padding:8px 10px;border:1px solid #e5e7eb;background:#f1f5f9;color:#111827;font-weight:600;text-align:left;word-break:break-word;width:33%;">维度</th><th style="padding:8px 10px;border:1px solid #e5e7eb;background:#f1f5f9;color:#111827;font-weight:600;text-align:left;word-break:break-word;width:33%;">检索结果</th><th style="padding:8px 10px;border:1px solid #e5e7eb;background:#f1f5f9;color:#111827;font-weight:600;text-align:left;word-break:break-word;width:34%;">上下文</th></tr></thead><tbody><tr><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">数量</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">50–200</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">5–10</td></tr><tr><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;background:#fafafa;">目标</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;background:#fafafa;">覆盖</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;background:#fafafa;">可用</td></tr><tr><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">顺序</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">按分数</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">按策略</td></tr><tr><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;background:#fafafa;">格式</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;background:#fafafa;">原始块</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;background:#fafafa;">编号 + 来源</td></tr></tbody></table></div>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">中间至少要做五件事：过滤、去重、扩展、排序、预算。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">还有第六件容易被忽略的事：格式化。同样的证据，编号、来源、分隔符不同，模型利用率也不同。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">同样的 5 条证据，不同的组织和顺序，模型利用率可能差很多。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">可以把上下文组装类比成“给实习生准备材料”：</p>
+<ul style="margin:0 0 18px;padding-left:24px;color:#374151;"><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">你不能把 100 页原始文档直接丢给他；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">你要挑出相关页，标好顺序，补上表头；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">你要告诉他“只根据这些材料回答”；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">你还要留出写答案的时间。</li></ul>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">模型也是一样。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">上下文组装不是 prompt 工程。prompt 决定“怎么问”，组装决定“给什么”。两者要分开调。</p>
+<figure style="margin:24px 0;text-align:center;"><img src="images/fig01-generation-pipeline.png" alt="生成链路的五个环节" style="width:100%;max-width:100%;border-radius:8px;display:block;margin:0 auto;"></figure>
+<p style="margin:22px 0;font-size:14px;line-height:1.8;color:#64748b;text-align:center;">图 1：检索之后，生成之前，还有一层上下文组装。</p>
+<h2 style="margin:40px 0 16px;padding-left:12px;border-left:5px solid #2563eb;font-size:20px;line-height:1.5;font-weight:700;color:#0f172a;">03 | 组装五步：过滤、去重、扩展、排序、预算</h2>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;"><strong style="color:#111827;font-weight:600;">第一步，过滤。</strong></p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">低于分数阈值的候选直接丢弃；按租户、权限、生效日期过滤；过期文档降权。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">过滤解决“不该进来的进来了”。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">过滤不只是分数阈值。还要看权限、时效、版本冲突。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">同一份合同有多个版本时，只保留生效版本；同一政策有新旧两版时，旧版降权或排除。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">过滤做不好，后面所有步骤都在为噪声买单。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;"><strong style="color:#111827;font-weight:600;">第二步，去重。</strong></p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">同一篇文档的多个块、转载的同一段话、父子块重复，都会挤占 Token 预算。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">去重方法按成本递增：</p>
+<div style="margin:22px 0;overflow-x:auto;"><table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;line-height:1.65;color:#374151;"><thead><tr><th style="padding:8px 10px;border:1px solid #e5e7eb;background:#f1f5f9;color:#111827;font-weight:600;text-align:left;word-break:break-word;width:32%;">方法</th><th style="padding:8px 10px;border:1px solid #e5e7eb;background:#f1f5f9;color:#111827;font-weight:600;text-align:left;word-break:break-word;width:68%;">做法</th></tr></thead><tbody><tr><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">精确去重</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">文本哈希相同</td></tr><tr><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;background:#fafafa;">近似去重</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;background:#fafafa;">MinHash / SimHash</td></tr><tr><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">父块去重</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">同一父块只留一个</td></tr></tbody></table></div>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">重复证据还会让模型误以为“多个来源都这么说”，放大错误。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">去重不只是删重复文本。父子块索引里，多个子块可能属于同一个父块；多路召回里，BM25 和向量可能返回同一个块。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">不去重，模型会看到同一段话三遍，既浪费预算，又放大错觉。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;"><strong style="color:#111827;font-weight:600;">第三步，扩展。</strong></p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">命中的往往是子块，可能缺表头、缺定义、缺上下文。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">可以补父块、补前后兄弟块、补章节标题、给表格补表头。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">扩展要克制：父块太长会稀释语义，邻接太多会引入噪声。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">举个例子：命中“pool_size 建议设为 CPU 核数 × 2–4”，但块里没有表头。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">扩展时补上“参数 / 开发环境 / 生产环境”表头，模型才能知道这是生产环境的建议。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;"><strong style="color:#111827;font-weight:600;">第四步，排序。</strong></p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">最相关的放开头和结尾，次强的放中间，对抗 lost in the middle。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">流程型查询更适合按原文顺序；多文档对比适合按文档分组。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">排序不是简单地按分数降序。分数最高的块可能很长，会把其他证据推到中间。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">一个实用做法是：先按分数选 top-5，再按“首尾放置”重排。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;"><strong style="color:#111827;font-weight:600;">第五步，预算。</strong></p>
+<section style="margin:22px 0;padding:16px 18px;border-radius:8px;background-color:#272822;color:#f8f8f2;font-size:12px;line-height:1.7;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;white-space:pre-wrap;word-break:break-word;">context_budget = 窗口<br>  - system_prompt<br>  - query<br>  - output_reserve<br>  - safety_margin</section>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">不要把窗口塞满。输出被截断，比少放一条证据更糟。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">预算要按查询类型调整：事实型查询证据少而精，总结型查询证据多而全。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">给证据留太多，模型没有空间推理；给证据留太少，关键信息进不来。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">五步的顺序不能乱：先过滤再扩展，否则会把噪声也扩展进来；先扩展再排序，否则排序的是不完整的块；先排序再预算，否则截断会切掉最强证据。</p>
+<figure style="margin:24px 0;text-align:center;"><img src="images/fig02-context-assembly.png" alt="上下文组装的五步" style="width:100%;max-width:100%;border-radius:8px;display:block;margin:0 auto;"></figure>
+<p style="margin:22px 0;font-size:14px;line-height:1.8;color:#64748b;text-align:center;">图 2：过滤、去重、扩展、排序、预算。</p>
+<h2 style="margin:40px 0 16px;padding-left:12px;border-left:5px solid #2563eb;font-size:20px;line-height:1.5;font-weight:700;color:#0f172a;">04 | lost in the middle：证据放在哪很重要</h2>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">研究显示，模型对长上下文中间位置的信息利用不足，形成“U 形”曲线。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">开头和结尾的信息更容易被记住，中间的信息更容易被忽略。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">对 RAG 的启示：</p>
+<ul style="margin:0 0 18px;padding-left:24px;color:#374151;"><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">最强证据不要放在中间；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">关键约束在开头和结尾各说一次；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">长上下文要分段，不要一整块塞进去。</li></ul>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">三种常见顺序：</p>
+<div style="margin:22px 0;overflow-x:auto;"><table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;line-height:1.65;color:#374151;"><thead><tr><th style="padding:8px 10px;border:1px solid #e5e7eb;background:#f1f5f9;color:#111827;font-weight:600;text-align:left;word-break:break-word;width:32%;">顺序</th><th style="padding:8px 10px;border:1px solid #e5e7eb;background:#f1f5f9;color:#111827;font-weight:600;text-align:left;word-break:break-word;width:68%;">适用</th></tr></thead><tbody><tr><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">相关性降序</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">事实型查询</td></tr><tr><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;background:#fafafa;">首尾放置</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;background:#fafafa;">证据少、位置敏感</td></tr><tr><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">文档顺序</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">流程、合同、时间线</td></tr></tbody></table></div>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">一个折中是“先按文档分组，组内按原文顺序，组间按相关性排序”。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">还要记住：<strong style="color:#111827;font-weight:600;">能 5 条说清楚，就不要放 20 条。</strong></p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">长上下文不等于好上下文。噪声、冲突和中间位置都会让模型分心。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">一个反直觉的结论：上下文从 5 条扩到 20 条，Recall 可能只涨 2 个点，但噪声和延迟翻几倍。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">先保证 5 条高质量，再考虑扩到 10 条。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">如果业务确实需要更多证据，优先增加“证据密度”，而不是“证据数量”：同样 5 条，选信息量更大的块。</p>
+<figure style="margin:24px 0;text-align:center;"><img src="images/fig03-lost-in-middle.png" alt="证据位置与利用率" style="width:100%;max-width:100%;border-radius:8px;display:block;margin:0 auto;"></figure>
+<p style="margin:22px 0;font-size:14px;line-height:1.8;color:#64748b;text-align:center;">图 3：开头和结尾更容易被利用，中间容易被忽略。</p>
+<h2 style="margin:40px 0 16px;padding-left:12px;border-left:5px solid #2563eb;font-size:20px;line-height:1.5;font-weight:700;color:#0f172a;">05 | 一个可执行的组装模板</h2>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">一个最小可用的上下文格式：</p>
+<section style="margin:22px 0;padding:16px 18px;border-radius:8px;background-color:#272822;color:#f8f8f2;font-size:12px;line-height:1.7;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;white-space:pre-wrap;word-break:break-word;">[1] 来源：运维手册 / 连接池 / 3.2<br>    生产环境 pool_size 建议设为<br>    CPU 核数 × 2–4。<br><br>[2] 来源：合同 / 5.2 交付与验收<br>    逾期交付的，每逾期一日按合同总价<br>    的 0.5% 支付违约金。</section>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">要点：</p>
+<ul style="margin:0 0 18px;padding-left:24px;color:#374151;"><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">每条证据有唯一编号；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">编号后带来源和章节；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">证据之间空行分隔；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">表格保留表头；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">代码保留语言标记。</li></ul>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">对应 prompt：</p>
+<section style="margin:22px 0;padding:16px 18px;border-radius:8px;background-color:#272822;color:#f8f8f2;font-size:12px;line-height:1.7;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;white-space:pre-wrap;word-break:break-word;">只使用下面编号的证据回答。<br>每个关键结论后标注编号，例如 [1]。<br>如果证据不足，回答“根据现有资料<br>无法确定”，并说明缺少什么。</section>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">编号让模型可以引用，来源让用户可追溯，分隔符让模型知道边界。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">模板一旦确定，就不要频繁改。模板变了，历史评估结果不可比，回归门禁也会失真。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">一个上线前的检查清单：</p>
+<ul style="margin:0 0 18px;padding-left:24px;color:#374151;"><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">最强证据是否在开头或结尾？</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">同一父块是否只出现一次？</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">表格是否带表头？</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">每条证据是否有编号和来源？</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">是否给输出留了足够预算？</li></ul>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">三个常见反模式：</p>
+<ul style="margin:0 0 18px;padding-left:24px;color:#374151;"><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">把 top-k 原样拼接，不做去重；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">只按分数排序，不管位置；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">把窗口塞满，不留输出空间。</li></ul>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">前两个伤答案质量，第三个伤可用性。</p>
+<h2 style="margin:40px 0 16px;padding-left:12px;border-left:5px solid #2563eb;font-size:20px;line-height:1.5;font-weight:700;color:#0f172a;">06 | 小结</h2>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">检索对了，答案不一定对。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">上下文组装的本质，是把“检索相关性”翻译成“模型可用性”。相关性高不等于可用性高。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">生成阶段有三个独立问题：</p>
+<ul style="margin:0 0 18px;padding-left:24px;color:#374151;"><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">上下文没组织好，证据在但没用；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">引用没校验，答案对但不可信；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">证据不足没约束，模型开始编造。</li></ul>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">这一篇讲的是第一个问题。可执行的检查：</p>
+<ol start="1" style="margin:0 0 18px;padding-left:24px;color:#374151;"><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">拿 20 个真实问题，看上下文里最强证据排第几；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">如果关键证据总在中间，先改排序；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">如果同一个块出现多次，先去重；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">如果表格缺表头、代码缺上下文，先改扩展；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">如果上下文塞满窗口，先改预算。</li></ol>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">下一篇讲引用、忠实度和幻觉：怎么让答案有据可查。</p>
+<p style="margin:22px 0;font-size:14px;line-height:1.8;color:#64748b;text-align:center;">下一篇：引用、忠实度与幻觉，怎么让答案有据可查。</p>
+<hr style="border:none;border-top:1px solid #e5e7eb;margin:34px 0;">
+<h2 style="margin:40px 0 16px;padding-left:12px;border-left:5px solid #2563eb;font-size:20px;line-height:1.5;font-weight:700;color:#0f172a;">参考文献</h2>
+<ol start="1" style="margin:0 0 18px;padding-left:24px;color:#374151;"><li style="margin:0 0 10px;line-height:1.75;font-size:14px;color:#475569;text-align:left;">Liu, N. F., et al. Lost in the Middle: How Language Models Use Long Contexts. TACL 2024.</li><li style="margin:0 0 10px;line-height:1.75;font-size:14px;color:#475569;text-align:left;">Lewis, P., et al. Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. NeurIPS 2020.</li><li style="margin:0 0 10px;line-height:1.75;font-size:14px;color:#475569;text-align:left;">Gao, Y., et al. Retrieval-Augmented Generation for Large Language Models: A Survey. arXiv:2312.10997, 2023.</li><li style="margin:0 0 10px;line-height:1.75;font-size:14px;color:#475569;text-align:left;">Es, S., et al. RAGAS: Automated Evaluation of Retrieval Augmented Generation. EACL 2024 Demo.</li><li style="margin:0 0 10px;line-height:1.75;font-size:14px;color:#475569;text-align:left;">Maynez, J., et al. On Faithfulness and Factuality in Abstractive Summarization. ACL 2020.</li></ol>
+</section>
+</body>
+</html>
