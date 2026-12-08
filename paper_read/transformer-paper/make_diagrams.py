@@ -112,22 +112,66 @@ def fig01():
     p.append(text(195, 105, "Encoder ×6", 13, BLUE[3], 700, "middle"))
     p.append(text(425, 105, "Decoder ×6", 13, PURPLE[3], 700, "start"))
 
-    # encoder stack
+    # ---- encoder: main bottom-up flow ----
     p.append(line(195, 315, 195, 290, LINE, 2, marker="arrow"))
-    p.append(rect(55, 255, 280, 33, BLUE[1], BLUE[2], 6))
-    p.append(text(195, 276, "Multi-Head Self-Attention", 11, BLUE[3], 600, "middle"))
     p.append(line(195, 255, 195, 246, LINE, 2, marker="arrow"))
-    p.append(rect(55, 220, 280, 24, GRAY[1], GRAY[2], 6))
-    p.append(text(195, 237, "Add & Norm", 11, BODY, 600, "middle"))
     p.append(line(195, 220, 195, 211, LINE, 2, marker="arrow"))
-    p.append(rect(55, 185, 280, 24, ORANGE[1], ORANGE[2], 6))
-    p.append(text(195, 202, "Feed Forward", 11, ORANGE[3], 600, "middle"))
     p.append(line(195, 185, 195, 176, LINE, 2, marker="arrow"))
-    p.append(rect(55, 150, 280, 24, GRAY[1], GRAY[2], 6))
-    p.append(text(195, 167, "Add & Norm", 11, BODY, 600, "middle"))
     p.append(line(195, 150, 195, 138, BLUE[0], 2, marker="arrow-blue"))
 
-    # encoder input
+    p.append(rect(55, 255, 280, 33, BLUE[1], BLUE[2], 6))
+    p.append(text(195, 276, "Multi-Head Self-Attention", 11, BLUE[3], 600, "middle"))
+    p.append(rect(55, 220, 280, 24, GRAY[1], GRAY[2], 6))
+    p.append(text(195, 237, "Add & Norm", 11, BODY, 600, "middle"))
+    p.append(rect(55, 185, 280, 24, ORANGE[1], ORANGE[2], 6))
+    p.append(text(195, 202, "Feed Forward", 11, ORANGE[3], 600, "middle"))
+    p.append(rect(55, 150, 280, 24, GRAY[1], GRAY[2], 6))
+    p.append(text(195, 167, "Add & Norm", 11, BODY, 600, "middle"))
+
+    # encoder residuals: one bypass per sublayer, on the left
+    p.append(polyline("195,300 35,300 35,232 55,232", GRAY[0], 1.5, marker="arrow"))
+    p.append(polyline("195,214 35,214 35,162 55,162", GRAY[0], 1.5, marker="arrow"))
+    p.append(
+        f'<text x="0" y="0" transform="translate(26,282) rotate(-90)" font-size="10" '
+        f'fill="{MUTED}" font-weight="400" text-anchor="middle">残差</text>'
+    )
+
+    # ---- decoder: main bottom-up flow ----
+    p.append(line(560, 345, 560, 328, LINE, 2, marker="arrow"))
+    p.append(line(560, 298, 560, 289, LINE, 2, marker="arrow"))
+    p.append(line(560, 266, 560, 258, LINE, 2, marker="arrow"))
+    p.append(line(560, 232, 560, 224, LINE, 2, marker="arrow"))
+    p.append(line(560, 202, 560, 194, LINE, 2, marker="arrow"))
+    p.append(line(560, 168, 560, 160, LINE, 2, marker="arrow"))
+    p.append(line(560, 138, 560, 102, PURPLE[0], 2, marker="arrow-purple"))
+
+    p.append(rect(425, 298, 270, 30, PURPLE[1], PURPLE[2], 6))
+    p.append(text(560, 317, "Masked Multi-Head Self-Attention", 10.5, PURPLE[3], 600, "middle"))
+    p.append(rect(425, 266, 270, 22, GRAY[1], GRAY[2], 6))
+    p.append(text(560, 281, "Add & Norm", 10.5, BODY, 600, "middle"))
+    p.append(rect(425, 232, 270, 26, ORANGE[1], ORANGE[2], 6))
+    p.append(text(560, 250, "Encoder-Decoder Attention", 10.5, ORANGE[3], 600, "middle"))
+    p.append(rect(425, 202, 270, 22, GRAY[1], GRAY[2], 6))
+    p.append(text(560, 217, "Add & Norm", 10.5, BODY, 600, "middle"))
+    p.append(rect(425, 168, 270, 26, ORANGE[1], ORANGE[2], 6))
+    p.append(text(560, 186, "Feed Forward", 10.5, ORANGE[3], 600, "middle"))
+    p.append(rect(425, 138, 270, 22, GRAY[1], GRAY[2], 6))
+    p.append(text(560, 153, "Add & Norm", 10.5, BODY, 600, "middle"))
+
+    # decoder residuals: one bypass per sublayer, on the right
+    p.append(polyline("560,337 718,337 718,277 695,277", GRAY[0], 1.5, marker="arrow"))
+    p.append(polyline("560,262 718,262 718,213 695,213", GRAY[0], 1.5, marker="arrow"))
+    p.append(polyline("560,198 718,198 718,149 695,149", GRAY[0], 1.5, marker="arrow"))
+    p.append(
+        f'<text x="0" y="0" transform="translate(736,270) rotate(-90)" font-size="10" '
+        f'fill="{MUTED}" font-weight="400" text-anchor="middle">残差</text>'
+    )
+
+    # decoder top
+    p.append(rect(500, 82, 120, 18, GRAY[1], GRAY[2], 6))
+    p.append(text(560, 95, "Linear + Softmax", 10, BODY, 600, "middle"))
+
+    # encoder / decoder input
     p.append(rect(55, 315, 170, 26, BLUE[1], BLUE[2], 6))
     p.append(text(140, 333, "Input Embedding", 10.5, BLUE[3], 600, "middle"))
     p.append(circle(270, 328, 14, GRAY[1], GRAY[2]))
@@ -136,32 +180,6 @@ def fig01():
     p.append(line(140, 341, 140, 370, LINE, 2))
     p.append(text(140, 388, "Inputs", 11, BODY, 600, "middle"))
 
-    # decoder stack
-    p.append(line(560, 345, 560, 328, LINE, 2, marker="arrow"))
-    p.append(rect(425, 298, 270, 30, PURPLE[1], PURPLE[2], 6))
-    p.append(text(560, 317, "Masked Multi-Head Self-Attention", 10.5, PURPLE[3], 600, "middle"))
-    p.append(line(560, 298, 560, 289, LINE, 2, marker="arrow"))
-    p.append(rect(425, 266, 270, 22, GRAY[1], GRAY[2], 6))
-    p.append(text(560, 281, "Add & Norm", 10.5, BODY, 600, "middle"))
-    p.append(line(560, 266, 560, 258, LINE, 2, marker="arrow"))
-    p.append(rect(425, 232, 270, 26, ORANGE[1], ORANGE[2], 6))
-    p.append(text(560, 250, "Encoder-Decoder Attention", 10.5, ORANGE[3], 600, "middle"))
-    p.append(line(560, 232, 560, 224, LINE, 2, marker="arrow"))
-    p.append(rect(425, 202, 270, 22, GRAY[1], GRAY[2], 6))
-    p.append(text(560, 217, "Add & Norm", 10.5, BODY, 600, "middle"))
-    p.append(line(560, 202, 560, 194, LINE, 2, marker="arrow"))
-    p.append(rect(425, 168, 270, 26, ORANGE[1], ORANGE[2], 6))
-    p.append(text(560, 186, "Feed Forward", 10.5, ORANGE[3], 600, "middle"))
-    p.append(line(560, 168, 560, 160, LINE, 2, marker="arrow"))
-    p.append(rect(425, 138, 270, 22, GRAY[1], GRAY[2], 6))
-    p.append(text(560, 153, "Add & Norm", 10.5, BODY, 600, "middle"))
-    p.append(line(560, 138, 560, 102, PURPLE[0], 2, marker="arrow-purple"))
-
-    # decoder top
-    p.append(rect(500, 82, 120, 18, GRAY[1], GRAY[2], 6))
-    p.append(text(560, 95, "Linear + Softmax", 10, BODY, 600, "middle"))
-
-    # decoder input
     p.append(rect(425, 345, 170, 24, PURPLE[1], PURPLE[2], 6))
     p.append(text(510, 361, "Output Embedding", 10.5, PURPLE[3], 600, "middle"))
     p.append(circle(640, 357, 13, GRAY[1], GRAY[2]))
@@ -173,11 +191,13 @@ def fig01():
     p.append(polyline("335,150 380,150 380,245 425,245", BLUE[0], 1.8, marker="arrow-blue"))
     p.append(text(385, 195, "K, V", 10, BLUE[3], 600))
 
-    # residual hint
-    p.append(line(345, 315, 345, 150, GRAY[0], 1.4, dashed=True))
-    p.append(text(350, 235, "残差", 10, MUTED, 400))
-
-    p.append(footer("每个子层：Sublayer → Add & Norm；Decoder 的自注意力带 mask，防止看到未来", 422))
+    p.append(
+        footer(
+            "灰色旁路为残差连接：每个子层各自绕过子层、与输入相加后再 LayerNorm；"
+            "Decoder 自注意力带 mask",
+            422,
+        )
+    )
     return "".join(p)
 
 

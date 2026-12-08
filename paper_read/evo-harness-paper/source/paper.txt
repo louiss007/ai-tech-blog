@@ -1,0 +1,1860 @@
+E VO -H ARNESS: Context-to-Harness Skill Compilation
+for Self-Evolving Agents
+Tianxin Wei1 , Zhan Shi2 , Minhua Lin3 , Bing He2 , Zewen Liu4 , Yisi Sang2 ,
+Yuanchen Bei1 , Xuying Ning1 , Jiaru Zou1 , Ting-Wei Li1 , Xiao Lin1 , Yanjun Zhao1 ,
+Chi Wang5 , Benoit Dumoulin2 , Dakuo Wang6 , Jingrui He1 , Hanqing Lu2
+1
+
+University of Illinois Urbana-Champaign 2 Amazon 3 The Pennsylvania State University
+4
+Emory University 5 AG2 AI 6 Northeastern University
+Abstract
+
+arXiv:2608.15071v2 [cs.AI] 30 Aug 2026
+
+Learning from experience is critical for developing capable, self-improving large language
+model (LLM) agents. Existing methods typically extract knowledge from accumulated trajectories via reflection, memory, rules, or skills.
+However, agents in realistic environments continuously encounter novel tasks, often offering
+only a one-shot opportunity to improve. These
+executions yield rich but highly noisy contexts,
+entangling broadly useful lessons with taskspecific artifacts. Critically, prior works rarely
+validate their effectiveness on complex realworld tasks or isolate the underlying drivers of
+improvement. To address these gaps, we formulate online harness learning, where a frozen
+agent improves by continually updating a structured harness across sequential tasks. This
+formulation enables a systematic study of key
+self-improvement factors through our proposed
+Evo-Harness. At its core, context-to-harness
+skill compilation distills noisy, single-shot executions into reusable skill harnesses for crossdomain and topic-level adaptation. To demonstrate the efficacy of one-shot skill compilation,
+we evaluate across five realistic benchmarks
+(TerminalBench2, SWE-bench, CL-Bench, τ bench, WebArena-Infinity). Our extensive analysis demonstrates the effectiveness of E VO H ARNESS and provides a principled understanding of how LLM agents can effectively
+learn on the fly. Our code is available at Link.
+
+1
+
+Introduction
+
+Large language model (LLM) agents (Achiam
+et al., 2023; Team et al., 2023; Liu et al., 2024)
+have shown strong performance in complex tasksolving settings, such as web interaction (Zhou
+et al., 2024), software engineering (Jimenez et al.,
+2024), tool use (Qin et al., 2024), and long-horizon
+reasoning (Erdogan et al., 2025; Sun et al., 2025).
+These settings require agents to plan, act, interpret
+observations, handle feedback, and recover from
+errors. However, when an agent fails on a task, the
+
+(a) Experience Reuse
+Past
+Experiences
+
+Apply
+(similar tasks)
+
+Case Bank
+Filter
+
+Retrieve
+
+Focus: recalling past experiences or strategies
+
+(b) Harness Skill Evolution
+Past
+Experiences
+
+Skill Harness
+Context
+Compile
+
+Guide
+(new contexts)
+Guide
+
+Focus: Harness and compile skill guidance
+
+Figure 1: Comparison of experience reuse (retrieving
+past cases) and harness skill evolution (compiling experiences into reusable guidance).
+
+failure often remains an isolated event rather than
+a source of future improvement. Without converting failed executions into reusable lessons, agents
+continue to make similar mistakes in later tasks.
+Many experience-based methods (Shinn et al.,
+2023; Zhao et al., 2024) address this issue by learning from accumulated trajectories offline (Lee et al.,
+2026; Ni et al., 2026), utilizing media such as reflection (Shinn et al., 2023; Qiu et al., 2026), memory (Zhong et al., 2024; Chhikara et al., 2025; Xu
+et al., 2025), and skills (Zhang et al., 2026a; Xia
+et al., 2026; Jiang et al., 2026; Yang et al., 2026).
+However, in realistic settings, agents continuously
+encounter novel tasks and contexts, and each completed execution typically offers only a one-shot opportunity to improve future behavior. Furthermore,
+real executions produce rich but highly noisy contexts, entangling useful lessons with task-specific
+details, partial failures, and incidental tool traces.
+Critically, prior methods often fail to rigorously
+validate their effectiveness under these realistic constraints, nor do they systematically isolate the underlying drivers of agent improvement. To navigate
+
+(a) Offline Experience-based Learning
+Collect Experience
+
+…
+
+…
+
+…
+
+…
+
+(c) Evo-Harness: Online Skill Compilation
+
+(b) Practical Online Task Stream
+Task 1
+
+Task 2
+
+Task 3
+
+Experience 1
+
+Experience 2
+
+Experience 3
+
+Experience N
+
+Content
+
+Content
+
+Content
+
+Content
+
+Actions
+
+Actions
+
+Actions
+
+Actions
+
+Outcome
+
+Outcome
+
+Outcome
+
+Outcome
+
+Issues
+
+Issues
+
+Issues
+
+Issues
+
+…
+
+Task N
+
+…
+Analyze & Mine Pattern
+
+…
+
+Iterate Skills Offline
+Skill 1
+
+Skill 2
+
+…
+
+…
+
+…
+
+…
+
+…
+
+Time
+
+Skill M
+
+Harness 𝑯𝑯𝟏𝟏
+
+Compile
+memories
+from each
+
+Harness 𝑯𝑯𝟐𝟐
+
+Harness 𝑯𝑯𝟑𝟑
+
+Update
+harness
+skills
+
+Harness 𝑯𝑯𝟒𝟒
+
+Guide
+subsequent
+tasks
+
+Figure 2: Illustration of the problem setting. (a) Prior methods collect executions and mine reusable patterns offline.
+(b) In practical online streams, agents encounter tasks sequentially, yielding rich but one-shot execution experiences.
+(c) E VO -H ARNESS compiles these online experiences into evolving skill harnesses for future reuse.
+
+such a one-shot, complex learning environment, relying on the simple retrieval of past experiences
+falls short. Instead, agents need to actively compile
+raw execution contexts into reusable skill guidance
+for novel tasks, as contrasted in Figure 1.
+Building on this view, we formulate online harness learning, where a frozen agent improves by
+incrementally updating a structured, external harness across sequential tasks. To cope with the continuous influx of novel tasks, this harness acts as a
+self-evolving learning medium that progressively
+distills executions into actionable guidance for the
+future. An overview of this practical setting, compared to standard offline learning, is illustrated in
+Figure 2.
+To operationalize this formulation and enable a
+systematic study of continuous self-improvement,
+we introduce Evo-Harness. We instantiate the harness within this framework using skills. Skills act
+as a natural medium for realistic task executions
+because they can integrate diverse learning signals,
+such as failures, feedback, constraints, and operational procedures, into structured knowledge that
+shapes future planning and recovery. At the core
+of Evo-Harness is context-to-harness skill compilation, which converts individual execution contexts
+into reusable skill harness updates. Specifically, our
+compilation process uses a solver to reflect on contexts and propose candidate skills, and an evolver to
+update the existing harness. General skills capture
+transferable cross-task patterns, while topic skills
+capture localized operational knowledge. This dual
+design preserves critical learning signals while filtering out trajectory-level noise.
+We evaluate Evo-Harness across five realistic
+benchmarks (TerminalBench2, SWE-bench, CLBench, τ -bench, and WebArena-Infinity) under
+a sequential continuous learning setup. Beyond
+demonstrating performance gains, our primary fo-
+
+cus is systematically investigating the core drivers
+of self-improvement. By analyzing how evolver
+designs, feedback types, and transfer settings dictate performance, our study treats the skill harness
+as an interpretable object for understanding how
+frozen LLM agents learn on the fly.
+Our contributions are summarized as follows:
+• Online harness learning. We formulate a setting
+where frozen agents improve over sequential task
+streams by incrementally updating a reusable external harness instead of model parameters.
+• Context-to-harness skill compilation. We introduce a mechanism that compiles single-shot
+execution contexts into actionable general and
+topic-level skill updates.
+• Systematic analysis of harness evolution. We
+isolate how evolver designs, feedback types,
+and transfer settings impact continuous selfimprovement. Evaluated across five complex
+benchmarks, E VO -H ARNESS consistently outperforms existing experience-based methods.
+
+2
+
+Related Work
+
+In this section, we review existing works on selfevolving LLM agents and external memory or skill
+harnesses for agent experience.
+Evolving and self-improving LLM agents. A
+growing line of work explores how LLM agents
+self-improve through interaction and feedback. Beyond local reflection methods that iteratively revise
+outputs based on scalar or verbal feedback (Shinn
+et al., 2023; Madaan et al., 2023), experiencebased approaches attempt to extract reusable knowledge offline. For instance, some works mine accumulated trajectory pools to synthesize natural
+language insights (Zhao et al., 2024), interaction
+rules (Chen et al., 2024), or transferable directo-
+
+ries (Ni et al., 2026). Similarly, a parallel track
+focuses on passively evolving higher-level agent
+artifacts, such as prompts (Suzgun et al., 2025; Lou
+et al., 2026), reasoning banks (Ouyang et al., 2025),
+or memory structures (Agrawal et al., 2025; Lee
+et al., 2026; Zhang et al., 2025; Wei et al., 2025;
+Lin et al., 2026a). To provide more operational
+guidance, recent methods have shifted toward skillcentered evolution. This includes building executable code skills (Wang et al., 2023), optimizing skill libraries via policy learning (Xia et al.,
+2026; Zhang et al., 2026a; Ouyang et al., 2026),
+or curating skill knowledge bases and representations (Yang et al., 2026; Qiu et al., 2026; Jiang et al.,
+2026; Wang et al., 2026). While closely related,
+these existing frameworks largely treat learned artifacts as passive repositories for free-form retrieval.
+Critically, prior methods often fail to rigorously
+validate their effectiveness under realistic online
+constraints, nor do they systematically isolate the
+underlying drivers of agent improvement. Our
+work addresses this gap by compiling single-shot
+experiences into an active skill harness, providing
+a structural scaffold to systematically investigate
+how LLM agents learn on the fly.
+Memory and skill harnesses for agent experience. Memory provides a fundamental external
+medium for preserving agent experience. Existing
+memory systems maintain long-term observation
+histories (Zhong et al., 2024; Yu et al., 2025), organize memories through adaptive structures (Xu
+et al., 2025), and explore methods for updating and
+retrieving evidence across modalities (Huang et al.,
+2026; Bei et al., 2026; Liu et al., 2026a). However, these approaches largely treat memory as a
+passive information store. Skills differ fundamentally because they encode operational knowledge.
+They shift from merely recording what happened to
+specifying exactly how an agent should act through
+manuals (Chen et al., 2024), verify operations via
+organized directories (Ni et al., 2026), or recover
+from failures using skill repositories (Ouyang et al.,
+2026; Wang et al., 2026; Zhang et al., 2026b). This
+procedural view elevates skills into an active harness. Rather than merely supplying historical context, a harness acts as an external scaffold that structurally shapes future planning, taking forms such
+as pattern repositories (Ning et al., 2026; Qiu et al.,
+2026), reasoning banks (Ouyang et al., 2025), and
+dynamic guidance files (Suzgun et al., 2025; Lee
+et al., 2026; Liu et al., 2026b; Lin et al., 2026b).
+
+Building on this distinction, our work conceptualizes the skill harness not merely as a performanceenhancing artifact, but as an interpretable medium
+to systematically study continuous online adaptation. To navigate the high noise of real-world executions, E VO -H ARNESS compiles single-shot reflections into a structured harness of general and
+topic skills. While this separation efficiently filters
+out task-specific artifacts, its primary purpose in
+our work is to provide a transparent scaffold. This
+explicitly allows us to systematically isolate and
+evaluate the core drivers, such as evolver designs
+and feedback types, that dictate how frozen LLM
+agents self-improve on the fly.
+
+3
+
+E VO -H ARNESS: Context-to-Harness
+Skill Compilation
+
+We present E VO -H ARNESS, a framework for online harness learning. The goal is to convert oneshot execution contexts into a reusable harness that
+guides future task solving. Unlike experience retrieval, which recalls past cases, E VO -H ARNESS
+compiles noisy execution signals into structured
+guidance that can shape later planning, acting, verification, and recovery.
+Figure 3 gives an overview. E VO -H ARNESS
+maintains a current harness that guides the solver
+before execution, shaping how it plans, acts, verifies, and recovers. After each task batch, execution contexts are reflected into candidate memories
+and compiled back into the harness as cross-task
+patterns and task-type procedures, allowing the updated harness to guide later executions.
+3.1
+
+Online Harness Learning Setup
+
+Let {B1 , . . . , BK } denote a stream of task batches,
+where Bi = {xi,1 , . . . , xi,mi }. Before batch Bi ,
+the agent has a current harness Hi , a structured set
+of reusable guidance entries:
+Hi = {h1i , . . . , hni i }.
+
+(1)
+
+The harness is external to the frozen solver and
+serves as a control scaffold for later executions.
+Unlike raw trajectory storage, it maintains compact
+guidance distilled from prior executions and affects
+future behavior through selection and injection into
+the solver context.
+For each task xi,j , the agent selects a compact
+set of harness entries:
+Si,j = Select(xi,j , Hi ; b),
+
+|Si,j | ≤ b,
+
+(2)
+
+Collect Experience
+
+Task Batch / Stream
+
+Execution Context
+
+Task 1
+Task 2
+…
+
+Solver
+Task N
+Agent
+
+…
+
+…
+
+Current Skill Harness
+…
+
+Execution Reflection
+
+Evolver Compile & Manage
+
+Memory 1 (from Exec 1)
+
+Reflected
+Memories
+
+Exec 1
+
+Exec 2
+
+input
+
+input
+
+input
+
+actions
+
+actions
+
+actions
+
+Memory 2 (from Exec 2)
+
+outcome
+
+outcome
+
+outcome
+
+…
+
+issues
+
+issues
+
+issues
+
+Memory N (from Exec N)
+
+…
+
+…
+
+…
+
+Exec N
+
+…
+
+Candidates
+
+Current
+Harness
+
+Compare
+Edit
+Cross-task
+Patterns
+
+Task-type
+Procedures
+
+Continue evolving harness
+
+Figure 3: Overview of E VO -H ARNESS. The solver uses the current harness to solve a task batch or stream. Each
+execution produces a context, including input, action trajectory, outcome, and feedback. Execution reflection
+converts these contexts into candidate memories. The evolver compares the candidate memories with the current
+harness and updates the harness with cross-task patterns and task-type procedures for later batches.
+
+where b is the injection budget. The selected guidance is injected into the task:
+x̃i,j = Inject(xi,j , Si,j ).
+
+(3)
+
+A frozen solver A executes the task:
+(τi,j , yi,j , fi,j ) = A(x̃i,j ),
+
+(4)
+
+where τi,j is the action trajectory, yi,j is the outcome, and fi,j is available feedback, such as verifier results, unit-test outputs, tool diagnostics, or
+judge feedback. The execution context is:
+ci,j = (xi,j , τi,j , yi,j , fi,j ).
+
+(5)
+
+Online harness learning updates Hi into Hi+1 from
+these execution contexts, while keeping the solver
+parameters fixed.
+3.2
+
+Context-to-Harness Compilation
+
+E VO -H ARNESS uses two complementary stages:
+execution reflection and harness evolution. Reflection extracts learning signals from each execution.
+Evolution integrates those signals into the harness.
+Execution reflection. For each completed execution context ci,j , the solver produces a candidate
+memory only when the execution fails or receives
+negative feedback:
+ri,j = Reflect(ci,j ).
+
+(6)
+
+outcome, and feedback. We focus reflection on
+failures because they expose the solver’s current
+boundary: incorrect assumptions, missing constraints, ineffective tool use, weak verification, and
+failed recovery. This makes the resulting candidate
+memories more targeted for harness improvement,
+while avoiding unnecessary updates from successful executions that may contain task-specific details.
+The reflection stage does not compare against the
+current harness, so its output is not a final harness
+update, but a failure-grounded candidate signal extracted from the completed execution.
+Harness evolution. After batch Bi , the candidate
+memories form:
+i
+Ri = {ri,j }m
+j=1 .
+
+(8)
+
+The evolver receives the candidate memories and
+the current harness:
+Oi = Evolver(Hi , Ri ),
+
+(9)
+
+where Oi is a set of harness edits. Conceptually,
+the evolver applies:
+o = πevolve (r, Hi , Ri ),
+
+(10)
+
+where o ∈ {A DD, M ERGE, R EVISE, S KIP}. The
+evolver filters noisy or redundant memories,
+merges compatible signals, revises existing guidance, and promotes reusable lessons when appropriate. The updated harness is:
+
+Each candidate memory is represented as:
+r = (lesson, trigger, evidence, scope_hint).
+(7)
+Reflection uses the full task-side context available immediately after execution, including the
+instruction, trajectory, observations, tool outputs,
+
+Hi+1 = ApplyEdits(Hi , Oi ).
+
+(11)
+
+This makes the harness more than a memory store:
+candidate memories are not appended directly, but
+compiled into guidance that can affect future behavior.
+
+Algorithm 1 E VO -H ARNESS: Context-to-Harness
+Skill Compilation
+1: Input: task batches {B1 , . . . , BK }, frozen solver A,
+initial harness H1
+2: for i = 1, . . . , K do
+3:
+Ri ← ∅
+4:
+for each task xi,j ∈ Bi do
+5:
+Si,j ← Select(xi,j , Hi ; b)
+6:
+x̃i,j ← Inject(xi,j , Si,j )
+7:
+(τi,j , yi,j , fi,j ) ← A(x̃i,j )
+8:
+ci,j ← (xi,j , τi,j , yi,j , fi,j )
+9:
+ri,j ← Reflect(ci,j )
+10:
+Ri ← Ri ∪ {ri,j }
+11:
+end for
+12:
+Oitype ← CompileTaskType(Hi , Ri )
+13:
+Oicross ← CompileCrossTask(Hi , Ri )
+14:
+Oi ← Oitype ∪ Oicross
+15:
+Hi+1 ← ApplyEdits(Hi , Oi )
+16: end for
+17: Output: evolved harness HK+1 and task results
+
+3.3
+
+Harness Levels
+
+The evolved harness contains two levels of reusable
+guidance. Cross-task patterns are compiled by
+comparing memories across tasks and identifying
+shared operational structure. Task-type procedures
+preserve more localized guidance for recurring
+task formats, interfaces, or domains. These levels
+are not predefined labels for individual executions.
+They emerge from how the evolver filters, compares, and integrates candidate memories into the
+harness.
+3.4
+
+Algorithm and Modularity
+
+Algorithm 1 summarizes E VO -H ARNESS. We use
+batch-level updates so the evolver can both compile
+localized task-type procedures and compare memories across tasks to extract cross-task patterns. The
+same formulation reduces to task-type updating
+when |Bi | = 1.
+Here, CompileTaskType preserves localized
+procedures, while CompileCrossTask extracts
+shared patterns across executions. The modular
+design is intentional: by decoupling the solver,
+evolver, feedback source, and initial harness state,
+E VO -H ARNESS provides a controlled framework
+for systematically studying what drives online harness improvement.
+
+4
+
+Experiments
+
+We conduct experiments to evaluate E VO H ARNESS and to understand when online harness
+evolution improves LLM agents:
+• RQ1: Overall effectiveness. Does E VO H ARNESS improve frozen agents across diverse
+
+benchmarks, and which task categories benefit
+most?
+• RQ2: Harness content and components. What
+types of guidance are produced by the evolved
+harness, and how do different harness components contribute?
+• RQ3: Online updating and transfer. How do
+evolved harnesses behave under train-split transfer, online updating, and solver-evolver pairing?
+• RQ4: Feedback grounding. How does the
+source and granularity of feedback affect harness
+evolution?
+4.1
+
+Setup
+
+Experimental setup.
+We evaluate E VO H ARNESS on five benchmarks spanning diverse
+agent capabilities: WebArena-Infinity (Zhou, 2026)
+for web navigation, TerminalBench2 (Merrill
+et al., 2026) for command-line tasks, SWE-bench
+Lite (Jimenez et al., 2024) for software engineering,
+CL-Bench (Dou et al., 2026) for adaptive reasoning, and TAU-Bench (Yao et al., 2024) for tooluse tasks. We use Claude Opus 4.6 (Anthropic,
+2026a) as the default solver and evolver, and additionally evaluate with Claude Opus 4.7 (Anthropic,
+2026b), Claude Opus 4.5 (Anthropic, 2025), KimiK2.5 (Team et al., 2026), and GPT-OSS (Agarwal
+et al., 2025) when studying model ablations. We
+report success rates in percent, where higher is better. Further benchmark and implementation details
+are provided in Appendix A and F.
+Baselines.
+We compare with representative
+experience-, memory-, and skill-based adaptation methods under the same task split and evaluation protocol. AWM (Wang et al., 2024)
+reuses agent working memory, Dynamic Cheatsheet (Suzgun et al., 2025) maintains an adaptive external cheatsheet, Evo-Memory (Wei et al.,
+2025) evolves reusable memories from executions,
+ACE (Zhang et al., 2025) optimizes agent context,
+and XSkill (Jiang et al., 2026) separates experience
+and skills for continual reuse. DC-Cu and DC-RS
+are two Dynamic Cheatsheet variants.
+4.2
+
+Overall Effectiveness (RQ1)
+
+Table 1 reports the main results with Claude Opus
+4.6 as the solver. E VO -H ARNESS improves
+over both No-Evolve and prior experience-based
+baselines across all five benchmarks. The gains
+are especially large on TerminalBench-2, where
+agents need to inspect files, execute commands, in-
+
+Table 1: Main results using Claude Opus 4.6 as the solver. Scores denote success rates (%), and higher values
+indicate better performance. E VO -H ARNESS achieves the best results across all five benchmarks.
+Method
+
+CL-Bench
+
+TerminalBench-2
+
+SWE-bench Lite
+
+τ -bench
+
+WebArena-Infinity
+
+No Evolve
+
+29.54
+
+62.92
+
+63.67
+
+72.73
+
+72.50
+
+AWM
+DC-Cu
+DC-RS
+Evo-Memory
+ACE
+XSkill
+
+28.91
+29.23
+29.07
+29.38
+29.70
+31.44
+
+62.92
+60.67
+61.80
+64.04
+61.80
+66.29
+
+62.67
+63.00
+61.67
+64.00
+63.67
+64.67
+
+70.91
+72.12
+70.91
+72.12
+72.73
+73.94
+
+70.00
+71.25
+70.00
+72.50
+71.25
+73.75
+
+E VO -H ARNESS
+
+34.02
+
+73.03
+
+67.00
+
+76.97
+
+76.25
+
+Figure 4: Distribution of evolved skill patterns across
+benchmarks. The learned skills exhibit benchmarkspecific characteristics, ranging from workflow and tooluse procedures to verification, domain reasoning, and
+output-constraint handling.
+
+terpret errors, and recover from failed operations.
+This suggests that harness evolution is particularly
+useful when tasks expose reusable procedural structure.
+Compared with the strongest baseline, XSkill,
+E VO -H ARNESS still improves on every benchmark.
+External experience reuse is not automatically
+beneficial. Several baselines underperform NoEvolve on some benchmarks, suggesting that retrieved or evolved guidance can be noisy, overly
+specific, or mismatched to the solver. This supports
+our motivation for studying not only whether selfevolution helps, but also what factors make online
+harness updates effective.
+4.3
+
+Category and Model Generality (RQ1)
+
+Table 2 provides a representative category-level
+view on CL-Bench across five solver models. Since
+CL-Bench covers diverse reasoning and execution
+categories, it allows us to examine where harness
+evolution is most effective and how the effect varies
+across solver capabilities. E VO -H ARNESS improves the overall score for every solver model,
+with larger gains on stronger Claude models
+than on open-weight alternatives. Opus 4.7,
+Opus 4.6, and Opus 4.5 obtain gains of +3.7, +4.5,
+
+and +3.8, respectively, while Kimi-K2.5 and GPTOSS improve by +1.1 and +0.8. This suggests
+that stronger solvers may be better able to interpret,
+follow, and benefit from evolved harness guidance.
+Across categories, the most consistent improvements appear on Procedural Task Execution (PTE),
+where every model improves and Opus 4.6 and
+Opus 4.5 each gain +9.8 points. Harness evolution is most reliable when tasks expose reusable
+operational structure. In contrast, Empirical Discovery & Simulation (EDS) shows less stable gains,
+with drops for Opus 4.6 and GPT-OSS. This suggests that more exploratory tasks may be more
+sensitive to overly specific guidance.
+4.4
+
+Harness Content and Components (RQ2)
+
+Figure 4 analyzes the content of the evolved
+harness across benchmarks. The evolved harness reflects benchmark-specific operational demands rather than accumulating generic guidance. WebArena-Infinity mainly yields workflow
+and procedure skills, TerminalBench-2 emphasizes
+verification and recovery, τ -bench mixes tool/API
+operation with domain reasoning, and CL-Bench
+produces a broader distribution including domain
+reasoning and output-constraint handling. These
+patterns suggest that context-to-harness compilation adapts the harness to each environment’s operational structure and failure modes.
+Table 3 studies which parts of the harness update process contribute to performance. We focus
+this and the following diagnostic analyses mainly
+on CL-Bench and SWE-bench Lite because they
+stress different forms of harness guidance: CLBench contains heterogeneous adaptive reasoning
+tasks where localized task-type guidance can matter, while SWE-bench Lite emphasizes repositorylevel debugging and verification procedures where
+broader reusable guidance is expected to help. N O
+
+Table 2: CL-Bench category results across different models: pass rate (%) across five models. Bold = best per
+category-model pair. ∆ shows absolute improvement of E VO -H ARNESS over the No-Evolve baseline. DKR =
+Domain Knowledge Reasoning, EDS = Empirical Discovery & Simulation, PTE = Procedural Task Execution, RSA
+= Rule System Application.
+DKR
+Rate ∆
+
+Model
+
+Method
+
+Opus 4.7
+
+No-Evolve
+32.4
+E VO -H ARNESS 34.1
+
+(+1.7)
+
+Opus 4.6
+
+No-Evolve
+31.4
+E VO -H ARNESS 35.6
+
+(+4.2)
+
+Opus 4.5
+
+31.4
+No-Evolve
+E VO -H ARNESS 32.6
+
+(+1.2)
+
+Kimi-K2.5
+
+25.6
+No-Evolve
+E VO -H ARNESS 25.9
+
+(+0.3)
+
+GPT-OSS
+
+17.6
+No-Evolve
+E VO -H ARNESS 17.9
+
+(+0.3)
+
+—
+—
+—
+—
+—
+
+EDS
+Rate ∆
+
+PTE
+Rate ∆
+
+RSA
+Rate ∆
+
+All
+Rate ∆
+
+19.1
+19.6
+
+(+0.5)
+
+35.5
+42.7
+
+(+7.2)
+
+29.0
+32.7
+
+(+3.7)
+
+30.8
+34.5
+
+(+3.7)
+
+20.6
+18.1
+
+(-2.5)
+
+34.0
+43.8
+
+(+9.8)
+
+26.9
+30.4
+
+(+3.5)
+
+29.5
+34.0
+
+(+4.5)
+
+18.1
+19.1
+
+(+1.0)
+
+27.8
+37.6
+
+(+9.8)
+
+25.3
+28.3
+
+(+3.0)
+
+27.3
+31.1
+
+(+3.8)
+
+12.1
+13.1
+
+(+1.0)
+
+25.1
+29.3
+
+(+4.2)
+
+21.6
+20.8
+
+(-0.7)
+
+22.9
+23.9
+
+(+1.1)
+
+11.6
+10.6
+
+(-1.0)
+
+17.6
+18.5
+
+(+0.8)
+
+16.4
+18.6
+
+(+2.1)
+
+16.6
+17.5
+
+(+0.8)
+
+—
+—
+—
+—
+—
+
+—
+—
+—
+—
+—
+
+—
+—
+—
+—
+—
+
+—
+—
+—
+—
+—
+
+Table 3: Ablation study on CL-Bench and SWE-bench
+Lite using Claude Opus 4.6 as the solver. Scores denote
+pass rates (%).
+Method
+
+CL-Bench
+
+SWE-bench Lite
+
+No Evolve
+
+29.54
+
+63.67
+
+No Propose
+General Only
+Topic Only
+
+33.28
+30.28
+33.70
+
+65.33
+66.67
+64.33
+
+E VO -H ARNESS
+
+34.02
+
+67.00
+
+P ROPOSE removes solver-side proposal of candidate memories, G ENERAL O NLY keeps only crosstask guidance, and T OPIC O NLY keeps only localized task-type guidance.
+Both broad cross-task guidance and localized task-type guidance are useful, but their
+importance depends on the task setting. The
+full E VO -H ARNESS setting performs best on both
+benchmarks. On CL-Bench, Topic Only reaches
+33.70, close to the full result of 34.02, while General Only drops to 30.28, suggesting that localized
+task-type guidance is more useful for its heterogeneous reasoning tasks. On SWE-bench Lite, General Only reaches 66.67, close to the full result of
+67.00, while Topic Only reaches 64.33, indicating
+that broad debugging, verification, and repositoryinspection procedures matter more. No Propose
+improves over No Evolve but remains below the
+full method, suggesting that proposal and harnesslevel compilation are complementary.
+4.5
+
+Transfer and Adaptability (RQ3)
+
+Figure 5 compares three skill-update settings. N O E VOLVE uses no harness update. T RAIN -S PLIT
+
+Figure 5: SWE-bench Lite success rates under different evolution settings. N O -E VOLVE uses no harness updates; T RAIN -S PLIT T RANSFER evaluates
+skills evolved by Claude Sonnet on the training split;
+and O NLINE -U PDATED updates skills during the task
+stream.
+
+T RANSFER uses skills evolved by Claude Sonnet
+4.5 on the training split and evaluates them with
+an Opus 4.7 solver on the test split. O NLINE U PDATED updates the harness directly with the
+same models during the test task stream. Skills
+learned on a training split can transfer across
+both tasks and models, while online updating
+performs best. No-Evolve reaches 68.8, TrainSplit Transfer reaches 73.4, and Online-Updated
+reaches 75.0. The gain from Train-Split Transfer
+shows that skills evolved by a smaller or different model can still provide useful guidance for a
+stronger solver on unseen tasks. Online-Updated
+further improves over Train-Split Transfer by +1.6
+points, suggesting that in-situ harness updates better adapt to the local distribution and failure modes
+of the test stream.
+Figure 6 examines how solver-evolver pairing
+affects harness evolution. We compare two solver
+
+Table 4: Impact of feedback level on CL-Bench and
+SWE-bench Lite using Claude Opus 4.6 as the solver.
+Scores denote pass rates (%).
+
+(a) Opus 4.7 Solver
+
+(b) Sonnet 4.5 Solver
+
+Figure 6: Effect of solver-evolver pairing on SWEbench Lite. S AME denotes using the same model for
+solving and skill evolution, while C ROSS denotes using
+different models for the solver and evolver.
+
+settings: an Opus 4.7 solver and a Sonnet 4.5 solver.
+In each setting, S AME uses the same model as both
+solver and evolver, while C ROSS uses the other
+model as the evolver. Specifically, for the Opus
+solver, S AME uses Opus to evolve the harness and
+C ROSS uses Sonnet to evolve the harness; for the
+Sonnet solver, S AME uses Sonnet as the evolver
+and C ROSS uses Opus as the evolver. Using the
+same model for solving and evolution is not always optimal; cross-model evolution can help,
+but only when the solver is capable of using the
+evolved guidance. For the Opus solver, Cross
+reaches 76.0, slightly higher than Same at 75.3 and
+clearly above No-Evolve at 70.7. This suggests
+that a different evolver can produce guidance that
+is still useful, or even more useful, when the downstream solver has sufficient capability to interpret
+and apply it. For the Sonnet solver, however, Same
+and Cross reach 55.3 and 55.7, both below NoEvolve at 58.0. Thus, Sonnet-evolved skills can
+help Opus, but do not necessarily help Sonnet itself.
+This contrast suggests that harness transfer depends
+not only on the skill artifact but also on the base
+solver’s capability: if the solver cannot reliably follow, contextualize, or adapt the guidance, evolution
+may fail to improve performance.
+4.6
+
+Feedback Grounding (RQ4)
+
+Table 4 evaluates how feedback signals affect
+harness evolution on CL-Bench and SWE-bench
+Lite. We compare three feedback settings. S ELF G ENERATED asks the LLM itself to judge whether
+the execution succeeded and what should be
+learned. M INIMAL provides only the environmentlevel success or failure signal, such as whether
+a command, verifier, or test passed. S TANDARD
+provides grounded diagnostic feedback, including
+failure messages, error traces, verifier outputs, or
+test failures when available.
+
+Feedback Level
+
+CL-Bench
+
+SWE-bench Lite
+
+No Evolve
+Self-Generated
+Minimal
+Standard
+
+29.54
+27.96
+29.86
+34.02
+
+63.67
+61.67
+67.33
+67.00
+
+Grounded feedback is important for reliable
+harness evolution. Self-Generated feedback underperforms No-Evolve on both benchmarks, decreasing CL-Bench from 29.54 to 27.96 and SWEbench Lite from 63.67 to 61.67. This suggests
+that LLM-generated self-judgment can introduce
+misleading updates when it is not grounded in external execution evidence. In contrast, Minimal and
+Standard feedback both use environment-provided
+signals and are more reliable overall.
+Standard feedback is generally preferable,
+but the useful granularity of feedback depends
+on the benchmark. On CL-Bench, Standard feedback performs best, reaching 34.02, while Minimal feedback reaches only 29.86. This suggests
+that richer diagnostics are useful for adaptive reasoning tasks, where understanding the reason for
+failure can help compile better harness guidance.
+On SWE-bench Lite, however, Minimal feedback
+reaches 67.33, slightly above Standard feedback
+at 67.00. One possible explanation is that detailed
+error messages can sometimes make the evolved
+harness overly tied to task-specific failures, while
+sparse pass/fail signals encourage more generalizable guidance.
+
+5
+
+Conclusion
+
+We formulated online harness learning as a setting
+for studying how frozen LLM agents can improve
+from sequential, one-shot executions. Through
+E VO -H ARNESS, we instantiated this setting with
+context-to-harness skill compilation, which turns
+noisy execution contexts into a reusable external
+harness for future task solving. Beyond proposing a
+pipeline, our goal is to use the harness as an analytical lens for understanding online self-improvement.
+This perspective moves self-evolving agent research beyond aggregate success rates toward a
+more principled study of how agents produce, organize, transfer, and apply reusable experience in
+realistic task streams.
+
+Limitations
+Our study focuses on single-agent LLM systems
+in text-based, tool-use, web, command-line, and
+software-engineering environments. We do not
+evaluate embodied agents or multi-agent systems,
+where the harness may involve additional forms of
+interaction, coordination, and environmental feedback. We also instantiate the harness with naturallanguage guidance; other harness formats, such as
+executable code skills or structured programs, are
+not covered in this study.
+
+References
+
+Lutfi Eren Erdogan, Nicholas Lee, Sehoon Kim, Suhong
+Moon, Hiroki Furuta, Gopala Anumanchipalli, Kurt
+Keutzer, and Amir Gholami. 2025. Plan-and-act:
+Improving planning of agents for long-horizon tasks.
+arXiv preprint arXiv:2503.09572.
+Wei-Chieh Huang, Weizhi Zhang, Yueqing Liang,
+Yuanchen Bei, Yankai Chen, Tao Feng, Xinyu Pan,
+Zhen Tan, Yu Wang, Tianxin Wei, and 1 others.
+2026. Rethinking memory mechanisms of foundation agents in the second half. arXiv preprint
+arXiv:2602.06052.
+Guanyu Jiang, Zhaochen Su, Xiaoye Qu, and Yi R
+Fung. 2026. Xskill: Continual learning from experience and skills in multimodal agents. arXiv preprint
+arXiv:2603.12056.
+
+Josh Achiam, Steven Adler, Sandhini Agarwal, Lama
+Ahmad, Ilge Akkaya, Florencia Leoni Aleman,
+Diogo Almeida, Janko Altenschmidt, Sam Altman,
+Shyamal Anadkat, and 1 others. 2023. Gpt-4 technical report. arXiv preprint arXiv:2303.08774.
+
+Carlos E Jimenez, John Yang, Alexander Wettig,
+Shunyu Yao, Kexin Pei, Ofir Press, and Karthik R
+Narasimhan. 2024. SWE-bench: Can language models resolve real-world github issues? In The Twelfth
+International Conference on Learning Representations.
+
+Sandhini Agarwal, Lama Ahmad, Jason Ai, Sam Altman, Andy Applebaum, Edwin Arbus, Rahul K
+Arora, Yu Bai, Bowen Baker, Haiming Bao, and 1
+others. 2025. gpt-oss-120b & gpt-oss-20b model
+card. arXiv preprint arXiv:2508.10925.
+
+Yoonho Lee, Roshen Nair, Qizheng Zhang, Kangwook
+Lee, Omar Khattab, and Chelsea Finn. 2026. Metaharness: End-to-end optimization of model harnesses.
+arXiv preprint arXiv:2603.28052.
+
+Lakshya A Agrawal, Shangyin Tan, Dilara Soylu,
+Noah Ziems, Rishi Khare, Krista Opsahl-Ong, Arnav Singhvi, Herumb Shandilya, Michael J Ryan,
+Meng Jiang, and 1 others. 2025. Gepa: Reflective prompt evolution can outperform reinforcement
+learning. arXiv preprint arXiv:2507.19457.
+Anthropic. 2025. Introducing claude opus 4.5.
+Anthropic. 2026a. Introducing claude opus 4.6.
+Anthropic. 2026b. Introducing claude opus 4.7.
+Yuanchen Bei, Tianxin Wei, Xuying Ning, Yanjun
+Zhao, Zhining Liu, Xiao Lin, Yada Zhu, Hendrik
+Hamann, Jingrui He, and Hanghang Tong. 2026.
+Mem-gallery: Benchmarking multimodal long-term
+conversational memory for mllm agents. arXiv
+preprint arXiv:2601.03515.
+Minghao Chen, Yihang Li, Yanting Yang, Shiyu Yu,
+Binbin Lin, and Xiaofei He. 2024. Automanual: Constructing instruction manuals by llm agents via interactive environmental learning. Advances in Neural
+Information Processing Systems, 37:589–631.
+Prateek Chhikara, Dev Khant, Saket Aryan, Taranjeet
+Singh, and Deshraj Yadav. 2025. Mem0: Building
+production-ready ai agents with scalable long-term
+memory. arXiv preprint arXiv:2504.19413.
+Shihan Dou, Ming Zhang, Zhangyue Yin, Chenhao
+Huang, Yujiong Shen, Junzhe Wang, Jiayi Chen,
+Yuchen Ni, Junjie Ye, Cheng Zhang, and 1 others.
+2026. Cl-bench: A benchmark for context learning.
+arXiv preprint arXiv:2602.03587.
+
+Minhua Lin, Hanqing Lu, Zhan Shi, Bing He, Rui Mao,
+Zhiwei Zhang, Zongyu Wu, Xianfeng Tang, Hui Liu,
+Zhenwei Dai, and 1 others. 2026a. Position: Agentic
+evolution is the path to evolving llms. arXiv preprint
+arXiv:2602.00359.
+Minhua Lin, Juncheng Wu, Zijun Wang, Zhan Shi, Yisi
+Sang, Bing He, Zewen Liu, Tianxin Wei, Zongyu
+Wu, Zhiwei Zhang, and 1 others. 2026b. Harness
+updating is not harness benefit: Disentangling evolution capabilities in self-evolving llm agents. arXiv
+preprint arXiv:2605.30621.
+Aixin Liu, Bei Feng, Bing Xue, Bingxuan Wang,
+Bochao Wu, Chengda Lu, Chenggang Zhao, Chengqi
+Deng, Chenyu Zhang, Chong Ruan, and 1 others.
+2024. Deepseek-v3 technical report. arXiv preprint
+arXiv:2412.19437.
+Jiaqi Liu, Zipeng Ling, Shi Qiu, Yanqing Liu, Siwei Han, Peng Xia, Haoqin Tu, Zeyu Zheng, Cihang Xie, Charles Fleming, and 1 others. 2026a.
+Omnimem: Autoresearch-guided discovery of lifelong multimodal agent memory. arXiv preprint
+arXiv:2604.01007.
+Zewen Liu, Zhan Shi, Yisi Sang, Bing He, Minhua Lin,
+Tianxin Wei, Dakuo Wang, Benoit Dumoulin, Wei
+Jin, and Hanqing Lu. 2026b. Adaptive auto-harness:
+Sustained self-improvement for agentic system deployment on open-ended task streams. arXiv preprint
+arXiv:2606.01770.
+Xinghua Lou, Miguel Lázaro-Gredilla, Antoine Dedieu,
+Carter Wendelken, Wolfgang Lehrach, and Kevin P
+Murphy. 2026. Autoharness: improving llm agents
+
+by automatically synthesizing a code harness. arXiv
+preprint arXiv:2603.03329.
+Aman Madaan, Niket Tandon, Prakhar Gupta, Skyler
+Hallinan, Luyu Gao, Sarah Wiegreffe, Uri Alon,
+Nouha Dziri, Shrimai Prabhumoye, Yiming Yang,
+and 1 others. 2023. Self-refine: Iterative refinement
+with self-feedback. Advances in neural information
+processing systems, 36:46534–46594.
+Mike A. Merrill, Alexander G. Shaw, Nicholas Carlini, Boxuan Li, Harsh Raj, Ivan Bercovich, Lin
+Shi, Jeong Yeon Shin, Thomas Walshe, E. Kelly
+Buchanan, Junhong Shen, Guanghao Ye, Haowei Lin,
+Jason Poulos, Maoyu Wang, Marianna Nezhurina, Jenia Jitsev, Di Lu, Orfeas Menis Mastromichalakis,
+and 66 others. 2026. Terminal-bench: Benchmarking agents on hard, realistic tasks in command line
+interfaces. Preprint, arXiv:2601.11868.
+Jingwei Ni, Yihao Liu, Xinpeng Liu, Yutao Sun,
+Mengyu Zhou, Pengyu Cheng, Dexin Wang, Erchao Zhao, Xiaoxi Jiang, and Guanjun Jiang.
+2026. Trace2skill: Distill trajectory-local lessons
+into transferable agent skills.
+arXiv preprint
+arXiv:2603.25158.
+Xuying Ning, Katherine Tieu, Dongqi Fu, Tianxin Wei,
+Zihao Li, Yuanchen Bei, Jiaru Zou, Mengting Ai,
+Zhining Liu, Ting-Wei Li, and 1 others. 2026. Code
+as agent harness. arXiv preprint arXiv:2605.18747.
+Siru Ouyang, Jun Yan, Yanfei Chen, Rujun Han, Zifeng
+Wang, Bhavana Dalvi Mishra, Rui Meng, ChunLiang Li, Yizhu Jiao, Kaiwen Zha, and 1 others. 2026.
+Skillos: Learning skill curation for self-evolving
+agents. arXiv preprint arXiv:2605.06614.
+Siru Ouyang, Jun Yan, I Hsu, Yanfei Chen, Ke Jiang,
+Zifeng Wang, Rujun Han, Long T Le, Samira Daruki,
+Xiangru Tang, and 1 others. 2025. Reasoningbank:
+Scaling agent self-evolving with reasoning memory.
+arXiv preprint arXiv:2509.25140.
+
+Mirac Suzgun, Mert Yuksekgonul, Federico Bianchi,
+Dan Jurafsky, and James Zou. 2025. Dynamic cheatsheet: Test-time learning with adaptive memory.
+arXiv preprint arXiv:2504.07952.
+Gemini Team, Rohan Anil, Sebastian Borgeaud, JeanBaptiste Alayrac, Jiahui Yu, Radu Soricut, Johan
+Schalkwyk, Andrew M Dai, Anja Hauth, Katie Millican, and 1 others. 2023. Gemini: a family of
+highly capable multimodal models. arXiv preprint
+arXiv:2312.11805.
+Kimi Team, Tongtong Bai, Yifan Bai, Yiping Bao,
+SH Cai, Yuan Cao, Y Charles, HS Che, Cheng
+Chen, Guanduo Chen, and 1 others. 2026. Kimi
+k2. 5: Visual agentic intelligence. arXiv preprint
+arXiv:2602.02276.
+Chenxi Wang, Zhuoyun Yu, Xin Xie, Wuguannan Yao,
+Runnan Fang, Shuofei Qiao, Kexin Cao, Guozhou
+Zheng, Xiang Qi, Peng Zhang, and 1 others. 2026.
+Skillx: Automatically constructing skill knowledge
+bases for agents. arXiv preprint arXiv:2604.04804.
+Guanzhi Wang, Yuqi Xie, Yunfan Jiang, Ajay Mandlekar, Chaowei Xiao, Yuke Zhu, Linxi Fan, and
+Anima Anandkumar. 2023. Voyager: An open-ended
+embodied agent with large language models. arXiv
+preprint arXiv:2305.16291.
+Zora Zhiruo Wang, Jiayuan Mao, Daniel Fried, and
+Graham Neubig. 2024. Agent workflow memory.
+arXiv preprint arXiv:2409.07429.
+Tianxin Wei, Noveen Sachdeva, Benjamin Coleman,
+Zhankui He, Yuanchen Bei, Xuying Ning, Mengting
+Ai, Yunzhe Li, Jingrui He, Ed H Chi, and 1 others. 2025. Evo-memory: Benchmarking llm agent
+test-time learning with self-evolving memory. arXiv
+preprint arXiv:2511.20857.
+
+Yujia Qin, Shihao Liang, Yining Ye, Kunlun Zhu, Lan
+Yan, Yaxi Lu, Yankai Lin, Xin Cong, Xiangru Tang,
+Bill Qian, and 1 others. 2024. Toolllm: Facilitating
+large language models to master 16000+ real-world
+apis. In International Conference on Learning Representations, volume 2024, pages 9695–9717.
+
+Peng Xia, Jianwen Chen, Hanyang Wang, Jiaqi
+Liu, Kaide Zeng, Yu Wang, Siwei Han, Yiyang
+Zhou, Xujiang Zhao, Haifeng Chen, and 1 others.
+2026. Skillrl: Evolving agents via recursive skillaugmented reinforcement learning. arXiv preprint
+arXiv:2602.08234.
+
+Libin Qiu, Zhirong Gao, Junfu Chen, Yuhang Ye,
+Weizhi Huang, Xiaobo Xue, Wenkai Qiu, and Shuo
+Tang. 2026. Autorefine: From trajectories to reusable
+expertise for continual llm agent refinement. arXiv
+preprint arXiv:2601.22758.
+
+Wujiang Xu, Kai Mei, Hang Gao, Juntao Tan, Zujie Liang, and Yongfeng Zhang. 2025. A-mem:
+Agentic memory for llm agents. arXiv preprint
+arXiv:2502.12110.
+
+Noah Shinn, Federico Cassano, Ashwin Gopinath,
+Karthik Narasimhan, and Shunyu Yao. 2023. Reflexion: Language agents with verbal reinforcement
+learning. Advances in neural information processing
+systems, 36:8634–8652.
+
+Yutao Yang, Junsong Li, Qianjun Pan, Bihao Zhan, Yuxuan Cai, Lin Du, Jie Zhou, Kai Chen, Qin Chen,
+Xin Li, and 1 others. 2026. Autoskill: Experiencedriven lifelong learning via skill self-evolution. arXiv
+preprint arXiv:2603.01145.
+
+Weiwei Sun, Miao Lu, Zhan Ling, Kang Liu, Xuesong
+Yao, Yiming Yang, and Jiecao Chen. 2025. Scaling
+long-horizon llm agent via context-folding. arXiv
+preprint arXiv:2510.11967.
+
+Shunyu Yao, Noah Shinn, Pedram Razavi, and Karthik
+Narasimhan. 2024. τ -bench: A benchmark for toolagent-user interaction in real-world domains, 2024.
+URL https://arxiv. org/abs/2406.12045, 1(3).
+
+Hongli Yu, Tinghong Chen, Jiangtao Feng, Jiangjie
+Chen, Weinan Dai, Qiying Yu, Ya-Qin Zhang, WeiYing Ma, Jingjing Liu, Mingxuan Wang, and 1 others.
+2025. Memagent: Reshaping long-context llm with
+multi-conv rl-based memory agent. arXiv preprint
+arXiv:2507.02259.
+Haozhen Zhang, Quanyu Long, Jianzhu Bao, Tao Feng,
+Weizhi Zhang, Haodong Yue, and Wenya Wang.
+2026a. Memskill: Learning and evolving memory skills for self-evolving agents. arXiv preprint
+arXiv:2602.02474.
+Kangning Zhang, Shuai Shao, Qingyao Li, Jianghao
+Lin, Lingyue Fu, Shijian Wang, Wenxiang Jiao, Yuan
+Lu, Weiwen Liu, Weinan Zhang, and 1 others. 2026b.
+Mmskills: Towards multimodal skills for general
+visual agents. arXiv preprint arXiv:2605.13527.
+Qizheng Zhang, Changran Hu, Shubhangi Upasani,
+Boyuan Ma, Fenglu Hong, Vamsidhar Kamanuru, Jay
+Rainton, Chen Wu, Mengmeng Ji, Hanchen Li, and 1
+others. 2025. Agentic context engineering: Evolving
+contexts for self-improving language models. arXiv
+preprint arXiv:2510.04618.
+Andrew Zhao, Daniel Huang, Quentin Xu, Matthieu
+Lin, Yong-Jin Liu, and Gao Huang. 2024. Expel:
+Llm agents are experiential learners. In Proceedings
+of the AAAI Conference on Artificial Intelligence,
+volume 38, pages 19632–19642.
+Wanjun Zhong, Lianghong Guo, Qiqi Gao, He Ye, and
+Yanlin Wang. 2024. Memorybank: Enhancing large
+language models with long-term memory. In Proceedings of the AAAI conference on artificial intelligence, volume 38, pages 19724–19731.
+Shuyan Zhou. 2026. Webarena-infinity: Generating
+browser environments with verifiable tasks at scale.
+shuyanzhou.com.
+Shuyan Zhou, Frank F Xu, Hao Zhu, Xuhui Zhou,
+Robert Lo, Abishek Sridhar, Xianyi Cheng, Tianyue
+Ou, Yonatan Bisk, Daniel Fried, and 1 others. 2024.
+Webarena: A realistic web environment for building autonomous agents. In International Conference
+on Learning Representations, volume 2024, pages
+15585–15606.
+
+Appendix
+A
+
+Benchmark Details
+
+Table 5 summarizes the benchmark settings. We
+use the same online protocol across benchmarks:
+tasks are processed as a stream, the solver uses the
+current harness, and the evolver updates the harness
+after observing task outcomes.
+Table 5: Benchmark statistics and evaluation signals.
+Benchmark
+WebArena Inf.
+Terminal-Bench
+SWE-bench Lite
+CL-Bench
+TAU-Bench
+
+#Tasks Domain
+
+Evaluation signal
+
+80 Web navigation
+State verifier
+89 CLI / scripting
+Docker verifier
+300 Software eng.
+Unit tests
+1899 Adaptive reasoning Rubric judge
+165 Tool use
+State verifier
+
+WebArena Infinity. We use 80 hard tasks from
+the email-centered “superhuman-general” setting
+and related web applications. Tasks require stateful
+browser interaction, such as creating labels, changing settings, using email filters, or coordinating calendar/email information. A programmatic verifier
+checks the final application state. This benchmark
+is useful for studying whether skills capture UI
+procedures.
+
+task-level comparison, we align the same task identifiers between the no-evolve and evolved runs. We
+only call a case a direct improvement when the
+baseline run fails and the evolved run succeeds.
+This is not a single-skill causal ablation: several
+skills may be injected together, and some benchmarks do not record injected skills in every result
+file. The examples therefore use a structured failure/success format: task, verifier signal, trajectory
+summary, learned skill content, and a short takeaway.
+WebArena: verified setting
+• Task: task_h10; create “Legal” and disable “Support
+Ticket”.
+• Baseline: verifier found “Support Ticket” still enabled,
+despite the trajectory claiming both subgoals were complete.
+• Evolved: verifier passed; the trajectory returned to the
+Auto Labels list and checked the existing label state.
+• Learned skill: toggle an existing auto label off; do not
+delete it; verify creation and disabling independently.
+
+Core point. The harness learned a concrete
+UI distinction: create-new-label and disableexisting-label are separate operations.
+
+Terminal-Bench v2. We evaluate 89 tasks across
+software engineering, data processing, scientific
+computing, security, system administration, and
+related command-line domains. The solver works
+in an isolated shell environment and submits final
+artifacts or answers inside a task-specific Docker
+image. Final success is determined by the benchmark’s executable verifier, typically a hidden or
+mounted test script run inside the container.
+
+WebArena: grounded recipients
+
+SWE-bench Lite. We use 300 real GitHub issues
+from 12 Python repositories. The solver edits code
+and the final patch is evaluated by repository tests.
+
+Core point. The harness learned identity
+grounding, not merely email composition.
+
+CL-Bench. CL-Bench contains 1899 adaptive
+reasoning tasks across Domain Knowledge Reasoning, Empirical Discovery & Simulation, Procedural Task Execution, and Rule System Application.
+Each task is graded with rubric criteria.
+TAU-Bench. TAU-Bench contains 165 customerservice tool-use tasks across airline and retail domains. Evaluation checks the final database state.
+
+B
+
+Harness Artifacts Examples
+
+This section shows representative learned artifacts
+without enumerating the learned inventory. For
+
+• Task: task_h65; reply to Kevin Zhao with CTO and
+VP Engineering on CC.
+• Baseline: sent to plausible names but wrong domains
+(acme.com instead of acmecorp.com).
+• Evolved: verifier passed with the required role-derived
+recipients in CC.
+• Learned skill: prefer authoritative role sources and
+preserve exact email addresses across apps.
+
+Terminal-Bench: executable recovery
+• Task: adaptive-rejection-sampler; pass the
+Docker verifier for an R sampler.
+• Baseline: formal tests failed after repeated reruns of
+the same R test command.
+• Evolved: passed after diagnosing timeout, missing
+dependency, formal-test, and sorted-vector failures.
+• Learned skill: after repeated similar failures, stop,
+shrink the case, build a minimal reproducer, then add
+complexity back.
+
+Core point. The harness learned a recovery
+policy for executable feedback loops.
+
+SWE-bench: test-grounded repair
+
+E.1
+
+Solver-Side Proposal Prompt
+
+• Task: django__django-11133; fix Django response
+handling without regressing existing behavior.
+
+Proposal prompt, compressed
+
+• Baseline: timed out after source search and failed test
+attempts.
+
+Inputs: evaluation result, verifier details or rubric
+feedback, trajectory signals, compressed trajectory,
+and related existing skills.
+Analyze the execution. For each distinct issue, identify what went wrong and the concrete missing action,
+command, tool call, navigation step, or domain rule.
+Propose a reusable skill. Choose a broad topic,
+decide NEW, ENHANCE, or NONE, write a trigger-style
+description, and provide short bullet-point content
+with techniques and gotchas.
+Filter aggressively. Skip generic advice, basic tool
+usage, exact task replay, and skills that would not
+help unseen tasks.
+
+• Evolved:
+passed FAIL_TO_PASS:
+PASS_TO_PASS: 64/64.
+
+1/1
+
+and
+
+• Learned skill: read complete failing-test assertions,
+match exact expected behavior, then run targeted tests
+before submission.
+
+Core point. The harness learned to anchor
+patches in executable test expectations.
+TAU-Bench: complete tool execution
+• Task: retail_task_5; exchange multiple items from
+one order.
+
+E.2
+
+Curator prompt, compressed
+
+• Baseline: database verifier failed, consistent with partial or wrong-tool execution.
+
+Inputs: topic, current skill library, budget, and proposals from the latest batch.
+For each proposal, choose ACCEPT, MERGE, or SKIP.
+Prefer merging over duplication, respect the budget,
+require a clear trigger description, keep content short
+and actionable, and apply a generalizability test such
+as usefulness for multiple unseen tasks.
+
+• Evolved: verifier passed after retrieving the order and
+applying all requested item changes.
+• Learned skill: enumerate every requested operation,
+choose the tool by order status, and verify the response
+covers the full list.
+
+Core point. The harness learned complete toolcall execution.
+
+Evolver-Side Curator Prompt
+
+E.3
+
+General Skill Curator
+General skill curator, compressed
+
+C
+
+Which Tasks Are Easier to Improve?
+
+The most informative pattern is not the total number
+of fail-to-pass cases, but the kind of task that turns
+around after harness evolution. Table 6 groups
+matched fail-to-pass cases by their observable failure mode and gives representative task identifiers
+from the runs in outputs.
+
+D
+
+What the Harness Actually Learns
+
+Figure 7 shows real skill excerpts selected with
+matched fail-to-pass support. The evidence line
+reports the relevant turnaround family in the runs,
+while the rule line gives the core learned behavior.
+
+E
+
+Prompt Templates
+
+The prompts follow the same context-to-harness
+compilation logic across experiments: the solver reflects on an execution context to propose candidate
+lessons, and the evolver curates these candidates
+against the existing harness. Below, we provide
+representative prompt templates that capture this
+common proposal-and-curation process.
+
+Analyze repeated patterns across tasks rather than
+within a single topic. Create or update a general skill
+only when a pattern appears across multiple contexts.
+General skills must avoid context-specific references
+and encode procedures that can guide planning, verification, recovery, or tool use across tasks.
+
+F
+
+Experimental Details
+
+All experiments use the same open-source pipeline
+with benchmark-specific adapters. WebArena uses
+browser workers with persistent application state.
+Terminal-Bench uses task-specific Docker images
+and executable verifiers. SWE-bench uses isolated
+repository environments and unit-test evaluation.
+TAU-Bench uses the official tool-use environment
+and verifier. CL-Bench uses a rubric-based judge
+pipeline.
+The harness is stored as Markdown skill files
+with lightweight YAML metadata, making the
+learned artifact inspectable and easy to transfer
+across runs. Each entry contains a trigger describing when it should be retrieved, a short actionable
+rule or procedure, optional evidence linking it to
+prior executions, and a scope indicating whether
+it is intended as cross-task guidance or task-type
+
+Table 6: Improvement hotspots from matched baseline-fail/evolved-pass cases.
+Benchmark
+
+Easier-to-improve tasks Representative cases
+
+WebArena
+
+Stateful UI tasks with ex- h10: disable an existing auto label; The verifier checks final app
+act recipients, labels, set- h65: preserve corporate email do- state, so procedural memory
+tings, and mail state.
+mains; h73: archive all qualifying about where to click must be
+read-important emails.
+coupled with exact state confirmation.
+
+TerminalBench
+
+Tasks with executable adaptive-rejection-sampler, The solver can observe Dockerfeedback loops and recov- dna-insert,
+build-pmars, test failures; process skills help
+erable failures.
+regex-chess.
+it pivot, reduce scope, and verify
+artifacts before submission.
+
+SWE-bench
+Lite
+
+Mature repositories with django__django-11133,
+stable conventions, espe- django__django-17087,
+cially Django and Sympy. sympy__sympy-19254.
+
+The issue often hides exact expectations in tests or framework
+internals; topic skills preserve
+these conventions across later
+tasks.
+
+TAU-Bench
+
+Retail exchanges/returns retail_task_5,
+and airline reservation ed- retail_task_91,
+its with multiple con- airline_task_13.
+straints.
+
+The state verifier rewards complete tool-call execution. Skills
+prevent partial updates, wrong
+mutation tools, and guessed
+item or flight identifiers.
+
+CL-Bench
+
+Rule-application,
+pro- Context categories with many Context skills behave like small
+cedural, and domain- turnarounds include Rule System local manuals: exact extraction
+knowledge contexts with Application, Procedural Task Ex- rules, role boundaries, output
+local rubrics.
+ecution, and Domain Knowledge schemas, and calculation conReasoning.
+ventions.
+
+guidance. For harness selection, we use Claude
+Sonnet 4.5 across all experiments to retrieve relevant skills from the current harness before task
+execution.
+Unless otherwise specified, we use a batch size
+of 16. We set the maximum number of general
+skills and the maximum number of skills under
+each task-type topic to 5. This budget encourages
+the evolver to merge overlapping guidance and
+avoid accumulating overly detailed or task-specific
+records.
+
+H
+
+Potential Risks
+
+E VO -H ARNESS evolves skill libraries that are injected into agent prompts as procedural guidance.
+The learned skills are designed to capture tasksolving patterns such as navigation flows, tooluse procedures, verification steps, and recovery
+strategies. In our experiments, all benchmarks are
+run in sandboxed environments with no access to
+real user data, external accounts, or production
+systems. Therefore, the evaluated setting poses
+minimal practical risk beyond standard benchmark
+execution.
+
+Use Or Create Scientific Artifacts
+
+Our work uses five established public benchmarks:
+WebArena-Infinity, TerminalBench2, SWE-bench
+Lite, CL-Bench, and TAU-Bench. We do not modify the benchmarks themselves. We use foundation models (Claude and other models) via their
+standard AWS Bedrock APIs. We will release the
+E VO -H ARNESS pipeline code and all evolved skill
+libraries upon publication.
+
+H.1
+
+G
+
+Why skills help
+
+Cite Creators Of Artifacts
+
+All benchmarks and models are properly cited in
+the main text.
+
+H.2
+
+Discuss The License For Artifacts
+
+All benchmark resources used in this work are
+publicly available under their respective research
+or open-source licenses. In particular, WebArena
+Infinity and TAU-Bench are released under MIT
+licenses, WebArena is released under Apache2.0, and CL-Bench is released under a custom
+evaluation-only license. Our pipeline code will
+be released under the MIT License.
+
+WebArena: UI-state verification
+WebArena: grounded identity use
+
+Support. Settings-state tasks account for 24% of WebArena fail-to-pass cases; related UI skills appear in 72%
+of improved runs.
+Guidance. Treat creation and disabling as separate operations; after editing an auto label, return to the settings list
+and verify its final state.
+
+Support. Identity-grounding failures account for 32% of
+WebArena fail-to-pass cases.
+Guidance. Use authoritative sources for role contacts and
+preserve exact email addresses; do not infer or normalize
+domains.
+
+Terminal-Bench: executable recovery
+
+SWE-bench: test-grounded repair
+
+Support. Executable-feedback and recovery patterns account for 100% of Terminal-Bench fail-to-pass cases.
+Guidance. Stop rerunning the same command, isolate a
+minimal failing case, fix the core issue, and then rebuild
+toward the full solution.
+
+Support. Django and Sympy account for 66.7% of SWEbench fail-to-pass cases.
+Guidance. Read the full failing-test assertions before
+editing; match exact expected strings, error identifiers,
+and output structures.
+
+TAU-Bench: complete tool execution
+CL-Bench: constrained extraction
+
+Support. Retail workflows account for 85.2% of TAUBench fail-to-pass cases; this guidance appears in 100%
+of improved runs.
+Guidance. Enumerate every requested operation, choose
+tools according to the current state, and verify that the
+response covers the full request.
+
+Support. Rule, procedural, and domain-knowledge contexts dominate CL-Bench fail-to-pass cases.
+Guidance. For extraction tasks, return the requested
+source text verbatim and match only the exact term or
+field specified by the prompt.
+
+Figure 7: Representative learned harness excerpts across benchmarks. Each card pairs a recurring fail-to-pass
+pattern with the corresponding evolved guidance. Percentages summarize matched baseline-fail/evolved-pass cases
+and contextualize the examples rather than establish single-skill causality.
+
+H.3
+
+Artifact Use Consistent With Intended
+Use
+
+All benchmarks are used for their intended purpose
+of evaluating agent capabilities. The foundation
+models are used via their standard APIs in accordance with their terms of service.
+H.4 Data Contains Personally Identifying Info
+Or Offensive Content
+The benchmarks use synthetic or sanitized scenarios. SWE-bench uses public GitHub issues. To our
+knowledge, none contain personally identifying information or offensive content.
+
+I
+
+Computational Experiments
+
+I.1
+
+Compute Budget
+
+The full experimental suite is computationally expensive because it covers multiple benchmarks,
+solver models, evolution settings, and ablation configurations. Across all main experiments and diagnostic runs, the total API cost was on the order of $100K. For a single benchmark configuration, we typically run 16 parallel workers. Depending on benchmark complexity, task timeout,
+and environment overhead, one full run takes approximately 2–8 hours of wall-clock time. Web
+and tool-use benchmarks are usually faster, while
+
+software-engineering and command-line tasks tend
+to take longer because they require repository setup,
+Docker execution, test running, or verifier calls.
+I.2
+
+Experimental Setup And Hyper-params
+
+Key hyperparameters are described in Appendix F.
+We use fixed random seeds (42) for task shuffling
+to ensure reproducibility.
+I.3
+
+Descriptive Statistics
+
+We report pass rate (%) as the primary metric across
+all benchmarks. For statistical reliability, we report
+results over the full task set for each benchmark
+rather than subsampling. The performance is averaged over three runs.
+I.4
+
+Parameters For Packages
+
+The project primarily used AWS Bedrock API for
+foundation model inference, together with standard
+AWS infrastructure services such as EC2, S3, EBS/FSx, CloudWatch, IAM, and VPC. The software
+environment used Python 3.10+, boto3 1.34+, botocore 1.34+, PyTorch 2.0+, CUDA 12.0+, Docker,
+and Ubuntu 24.04.
+
+J
+
+AI Assistants In Research Or Writing
+
+This paper studies LLMs as the research object
+and uses frozen LLM backbones for experimental
+
+inference. These models are not used to create
+new benchmark labels or to fabricate experimental
+results. Reported numerical results come from the
+experimental code and are checked by the authors.
+AI assistant tools were used for polishing
+manuscript. They were not used to decide scientific claims, select reported results, or replace
+author verification.
+
+
