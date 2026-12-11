@@ -80,6 +80,12 @@ BERT 的框架只有两步。
 
 ## 03 | 模型与输入：L、H、A 与三种 embedding
 
+先看整体结构：
+
+![BERT 的整体结构](images/fig02-architecture.png)
+
+*图 2：三种 embedding 相加后过 L 层双向 Transformer 编码器；[CLS] 的 C 接句级输出，各 token 的 T_i 接词级输出。*
+
 BERT 的模型是一个多层双向 Transformer 编码器，结构基于 Vaswani et al. (2017)，实现来自 tensor2tensor。论文说它和原始 Transformer 几乎一样，因此没有重复展开架构细节。
 
 记层数为 `L`，隐藏维度为 `H`，注意力头数为 `A`。FFN 的内层维度固定为 `4H`。论文报告了两个尺寸：
@@ -104,9 +110,9 @@ BERT_BASE 的尺寸是刻意选的：和 OpenAI GPT 一样大，方便做受控�
 
 论文里的“sentence”不是严格的语言学句子，而是一段连续文本；“sequence”才是送进 BERT 的 token 序列，可以是单句，也可以是两句拼接。最大长度是 512 个 token。
 
-![BERT 的输入表示](images/fig02-input-representation.png)
+![BERT 的输入表示](images/fig03-input-representation.png)
 
-*图 2：token、segment、position 三种 embedding 相加；[CLS] 用于句级分类，[SEP] 分隔句子。*
+*图 3：token、segment、position 三种 embedding 相加；[CLS] 用于句级分类，[SEP] 分隔句子。*
 
 这里有一个容易混淆的点：BERT 的“双向”不是 BiLSTM 那种双向循环，而是 Transformer 编码器里的全注意力。每个 token 在每一层都能看到序列里所有 token；训练时靠 mask 制造预测目标，而不是靠改变注意力方向。
 
@@ -158,9 +164,9 @@ NSP 的效果在消融里能看到：去掉 NSP 后，QNLI 从 88.4 掉到 84.9�
 
 但要保留一个时间视角：NSP 的必要性在论文发表后受到了挑战。RoBERTa（Liu et al., 2019）去掉了 NSP，改用动态 mask、完整句子和更大的 batch，结果反而更好。这说明 NSP 在 BERT 的配方里有效，但不一定是双向预训练的必要条件。读 BERT 时，应该把 NSP 当作“论文验证过的设计”，而不是“不可替代的组件”。
 
-![两个预训练任务](images/fig03-pretraining-tasks.png)
+![两个预训练任务](images/fig04-pretraining-tasks.png)
 
-*图 3：Masked LM 随机遮住 15% 的 token；NSP 以 50/50 构造正负句对。*
+*图 4：Masked LM 随机遮住 15% 的 token；NSP 以 50/50 构造正负句对。*
 
 ## 06 | 预训练数据与算力：3.3B 词、128k token/batch
 
@@ -199,9 +205,9 @@ BERT 的预训练语料由两部分组成：
 3. **抽取式问答**：`[CLS] Question [SEP] Paragraph [SEP]`，在每个 token 的 `T_i` 上预测答案 span 的起点和终点。代表任务：SQuAD v1.1、SQuAD v2.0。
 4. **序列标注**：`[CLS] Tok 1 ... Tok N [SEP]`，每个 token 的 `T_i` 接一个分类层。代表任务：CoNLL-2003 NER。
 
-![微调：四种任务形态](images/fig04-fine-tuning.png)
+![微调：四种任务形态](images/fig05-fine-tuning.png)
 
-*图 4：句级任务用 [CLS] 的 C；词级任务用每个 token 的 T_i；任务差异只在输入和输出层。*
+*图 5：句级任务用 [CLS] 的 C；词级任务用每个 token 的 T_i；任务差异只在输入和输出层。*
 
 问答任务的输出层值得单独说。BERT 引入两个可学习向量：起点向量 `S` 和终点向量 `E`。第 i 个 token 作为答案起点的概率，是 `T_i` 与 `S` 的点积再对所有 token 做 softmax：
 

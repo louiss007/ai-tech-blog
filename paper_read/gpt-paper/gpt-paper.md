@@ -95,6 +95,12 @@ L3(C) = L2(C) + λ · L1(C)
 
 ## 03 | 架构与训练：12 层 decoder-only
 
+先看整体结构：
+
+![GPT-1 的整体结构](images/fig02-architecture.png)
+
+*图 2：token 和位置 embedding 相加后过 12 层 decoder block；最后加一层 LayerNorm，再接线性层 + softmax 预测下一个 token。*
+
 GPT-1 的模型规格如下：
 
 - 12 层 decoder-only Transformer；
@@ -148,9 +154,9 @@ GPT-1 的另一个关键设计是：不改模型结构，而是改输入格式�
 
 这套方法的代价是：每个任务都要手写模板，模板设计得好不好会影响效果。它不是一个通用的“自然语言指令”接口，而是“把任务结构翻译成 token 序列”的工程方法。
 
-![任务感知的输入变换](images/fig02-input-transforms.png)
+![任务感知的输入变换](images/fig03-input-transforms.png)
 
-*图 2：分类、蕴含、相似度、问答都被拍平成 token 序列；分隔符和 [Extract] 是任务适配的一部分。*
+*图 3：分类、蕴含、相似度、问答都被拍平成 token 序列；分隔符和 [Extract] 是任务适配的一部分。*
 
 这套“task-aware input transformations”是 GPT-1 最容易被忽略的贡献。它证明了：只要输入格式设计得好，一个通用模型可以覆盖多种任务结构。
 
@@ -200,9 +206,9 @@ RTE 是一个值得注意的反例：它只有 2,490 条训练样本，GPT-1 输
 
 CoLA 的提升虽然大（+10.4），但 CoLA 本身只有约 10k 条训练样本，指标噪声不小；45.4 的 Matthews correlation 也不能直接理解为“语法能力提升了 10 个点”。读这类小数据集的结果，要保留方差意识。
 
-![9 胜 3 负](images/fig03-deltas.png)
+![9 胜 3 负](images/fig04-deltas.png)
 
-*图 3：12 个数据集里 9 个超过此前最好；RTE、SST-2、MRPC 三个没有。*
+*图 4：12 个数据集里 9 个超过此前最好；RTE、SST-2、MRPC 三个没有。*
 
 ## 06 | 分析：预训练、层数、零样本、消融
 
@@ -240,9 +246,9 @@ LSTM 版本平均低 5.6 分；它只在 MRPC 上比完整模型高（83.2 对 8
 
 不过，论文对“辅助 LM 目标为什么对大数据集更有用”的解释还是假设性的：它没有做控制变量实验来分离数据规模、任务类型和优化步数。这个结论更适合当作经验观察，而不是定论。
 
-![消融结果](images/fig04-ablation.png)
+![消融结果](images/fig05-ablation.png)
 
-*图 4：预训练贡献最大；无辅助 LM 平均略高，但 NLI/QNLI 下降。*
+*图 5：预训练贡献最大；无辅助 LM 平均略高，但 NLI/QNLI 下降。*
 
 ## 07 | 边界与影响：GPT-1 留下了什么
 
