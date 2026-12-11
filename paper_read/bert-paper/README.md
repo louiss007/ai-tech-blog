@@ -10,9 +10,9 @@
 |---|---|
 | `bert-paper.md` | 公众号正文源稿，唯一事实来源 |
 | `bert-paper.html` | 内联样式 HTML，可直接粘贴到公众号 |
-| `images/fig01-04.svg` | 4 张配图的矢量源文件 |
-| `images/fig01-04.png` | 4 张 2x PNG，1500×860 |
-| `make_diagrams.py` | 生成 4 张 SVG |
+| `images/fig01-05.svg` | 5 张配图的矢量源文件 |
+| `images/fig01-05.png` | 5 张 2x PNG，宽 1500（架构图为 1500×1160） |
+| `make_diagrams.py` | 生成 5 张 SVG |
 | `render_diagrams.py` | SVG → 2x PNG（Playwright） |
 | `build_wechat.py` | Markdown → 内联样式 HTML |
 
@@ -23,7 +23,7 @@
 | 00 | 论文速览、作者、模型规模、关键数字 |
 | 01 | 单向预训练的限制；feature-based 与 fine-tuning 两条路线 |
 | 02 | 预训练 + 微调；统一架构 |
-| 03 | L/H/A、BASE/LARGE、WordPiece、三种 embedding |
+| 03 | 整体结构图、L/H/A、BASE/LARGE、WordPiece、三种 embedding |
 | 04 | Masked LM：15%、80/10/10、预训练-微调不一致 |
 | 05 | NSP：50/50 句对、[CLS]、后续 RoBERTa 的质疑 |
 | 06 | 3.3B 词、128k token/batch、1M 步、TPU 成本 |
@@ -67,7 +67,7 @@ python3 build_wechat.py
 ## 发布检查
 
 - 标题不插入 `<br>`，窄屏由微信自动换行；
-- 430px 视口下 4 张图 `naturalWidth=1500`；
+- 430px 视口下 5 张图 `naturalWidth=1500`；
 - 10 张表全部 ≤ 3 列，无横向溢出；
 - HTML 中 `links=0`、`classes=0`、`pre=0`、`code=0`；
 - 代码块行宽 ≤ 50 个 ASCII 字符；
@@ -77,16 +77,16 @@ python3 build_wechat.py
 当前基线：
 
 ```text
-正文：约 5300 汉字 / 10 表 / 3 代码块 / 4 图 / 20 文献
+正文：约 5300 汉字 / 10 表 / 3 代码块 / 5 图 / 20 文献
 HTML：430px 无溢出，links=0，classes=0，pre=0，code=0
-图片：4 张，1500×860
+图片：5 张，宽 1500（架构图为 1500×1160）
 ```
 
 ## 发布方式
 
 1. 用浏览器打开 `bert-paper.html`；
 2. 全选复制，粘贴到公众号编辑器；
-3. 如果图片没有自动带入，手动上传 `images/` 下的 4 张 PNG；
+3. 如果图片没有自动带入，手动上传 `images/` 下的 5 张 PNG；
 4. 手机预览，确认表格和代码块没有横向滚动。
 
 ## 版本

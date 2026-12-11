@@ -10,9 +10,9 @@
 |---|---|
 | `gpt-paper.md` | 公众号正文源稿，唯一事实来源 |
 | `gpt-paper.html` | 内联样式 HTML，可直接粘贴到公众号 |
-| `images/fig01-04.svg` | 4 张配图的矢量源文件 |
-| `images/fig01-04.png` | 4 张 2x PNG，1500×860 |
-| `make_diagrams.py` | 生成 4 张 SVG |
+| `images/fig01-05.svg` | 5 张配图的矢量源文件 |
+| `images/fig01-05.png` | 5 张 2x PNG，宽 1500（架构图为 1500×1160） |
+| `make_diagrams.py` | 生成 5 张 SVG |
 | `render_diagrams.py` | SVG → 2x PNG（Playwright） |
 | `build_wechat.py` | Markdown → 内联样式 HTML |
 
@@ -23,7 +23,7 @@
 | 00 | 论文速览、作者、模型规模、关键数字 |
 | 01 | 标注数据少、词向量不够、两个迁移问题 |
 | 02 | 生成式预训练 + 判别式微调 + 辅助 LM 目标 |
-| 03 | 12 层 decoder-only、训练配置、BooksCorpus |
+| 03 | 整体结构图、12 层 decoder-only、训练配置、BooksCorpus |
 | 04 | 任务感知的输入变换：分类/蕴含/相似度/问答 |
 | 05 | 12 个数据集的 9 胜 3 负、GLUE 口径 |
 | 06 | 层数迁移、零样本、消融 |
@@ -62,7 +62,7 @@ python3 build_wechat.py
 ## 发布检查
 
 - 标题单行，没有 `<br>`；
-- 430px 视口下 4 张图 `naturalWidth=1500`；
+- 430px 视口下 5 张图 `naturalWidth=1500`；
 - 5 张表全部 ≤ 3 列，无横向溢出；
 - HTML 中 `links=0`、`classes=0`、`pre=0`、`code=0`；
 - 代码块行宽 ≤ 50 个 ASCII 字符；
@@ -72,16 +72,16 @@ python3 build_wechat.py
 当前基线：
 
 ```text
-正文：约 3400 汉字 / 5 表 / 3 代码块 / 4 图 / 15 文献
+正文：约 3400 汉字 / 5 表 / 3 代码块 / 5 图 / 15 文献
 HTML：430px 无溢出，links=0，classes=0，pre=0，code=0
-图片：4 张，1500×860
+图片：5 张，宽 1500（架构图为 1500×1160）
 ```
 
 ## 发布方式
 
 1. 用浏览器打开 `gpt-paper.html`；
 2. 全选复制，粘贴到公众号编辑器；
-3. 如果图片没有自动带入，手动上传 `images/` 下的 4 张 PNG；
+3. 如果图片没有自动带入，手动上传 `images/` 下的 5 张 PNG；
 4. 手机预览，确认表格和代码块没有横向滚动。
 
 ## 版本

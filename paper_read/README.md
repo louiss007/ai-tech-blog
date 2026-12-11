@@ -5,20 +5,31 @@
 | 论文 | 目录 | 主题 |
 |---|---|---|
 | LoRA: Low-Rank Adaptation of Large Language Models | [`lora-paper/`](lora-paper/) | 低秩适配的假设、证据与边界 |
+| Prefix-Tuning: Optimizing Continuous Prompts for Generation | [`prefix-tuning-paper/`](prefix-tuning-paper/) | 连续前缀的表达力、证据与边界 |
+| GPT Understands, Too (P-Tuning) | [`p-tuning-paper/`](p-tuning-paper/) | 离散 + 连续 prompt、稳定性与 NLU 边界 |
+| P-Tuning v2: Prompt Tuning Can Be Comparable to Fine-tuning Universally Across Scales and Tasks | [`p-tuning-v2-paper/`](p-tuning-v2-paper/) | deep prompt、0.1%–3%、跨规模与序列标注 |
+| The Power of Scale for Parameter-Efficient Prompt Tuning | [`prompt-tuning-paper/`](prompt-tuning-paper/) | 软提示、规模与 0.00368% 的边界 |
 | Parameter-Efficient Transfer Learning for NLP | [`adapter-paper/`](adapter-paper/) | 冻结基座 + 每层小模块的起点 |
 | Attention Is All You Need | [`transformer-paper/`](transformer-paper/) | 只用注意力重写序列建模 |
+| Self-Attention with Relative Position Representations | [`self-attn-relative-position-paper/`](self-attn-relative-position-paper/) | 把相对位置加进注意力的 Key / Value |
 | Improving Language Understanding by Generative Pre-Training (GPT-1) | [`gpt-paper/`](gpt-paper/) | 预训练 + 微调的起点 |
 | BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding | [`bert-paper/`](bert-paper/) | 掩码语言模型与深度双向预训练 |
+| The Natural Language Decathlon: Multitask Learning as Question Answering | [`decanlp-paper/`](decanlp-paper/) | 十任务问答统一、多指针生成器与反课程学习 |
+| Universal Language Model Fine-tuning for Text Classification (ULMFiT) | [`ulmfit-paper/`](ulmfit-paper/) | 三段式、判别式微调、STLR 与 100 标签的边界 |
+| Regularizing and Optimizing LSTM Language Models (AWD-LSTM) | [`awd-lstm-paper/`](awd-lstm-paper/) | weight drop、NT-ASGD、750 epoch 与 57.3/65.8 的口径 |
 | Deep contextualized word representations (ELMo) | [`elmo-paper/`](elmo-paper/) | 上下文词向量与全层融合 |
 | Learned in Translation: Contextualized Word Vectors (CoVe) | [`cove-paper/`](cove-paper/) | 翻译编码器迁移、token 级上下文向量与 SOTA 的边界 |
 | Language Models are Unsupervised Multitask Learners (GPT-2) | [`gpt2-paper/`](gpt2-paper/) | 零样本多任务与 scaling |
+| Transformer-XL: Attentive Language Models Beyond a Fixed-Length Context | [`transformer-xl-paper/`](transformer-xl-paper/) | 段级递归、相对位置与 1,874× 评估加速 |
 | Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism | [`megatron-paper/`](megatron-paper/) | 层内模型并行、f/g 算子与 8.3B 的 76% 扩展效率 |
+| Using DeepSpeed and Megatron to Train Megatron-Turing NLG 530B, A Large-Scale Generative Language Model | [`mt-nlg-paper/`](mt-nlg-paper/) | DeepSpeed + Megatron 的 3D 并行、530B 工程账与收益不均的 few-shot |
 | Mixed Precision Training | [`mixed-precision-paper/`](mixed-precision-paper/) | FP16 训练、三个数值补丁与 2–8× 的边界 |
 | ZeRO: Memory Optimizations Toward Training Trillion Parameter Models | [`zero-paper/`](zero-paper/) | 16 字节/参数、三级切分与 100B 的 15 PFLOPS |
 | ZeRO-Offload: Democratizing Billion-Scale Model Training | [`zero-offload-paper/`](zero-offload-paper/) | 16M→2M、4M 通信、单卡 13B 与 DPU |
 | ZeRO-Infinity: Breaking the GPU Memory Wall for Extreme Scale Deep Learning | [`zero-infinity-paper/`](zero-infinity-paper/) | 20 字节/参数、1T 单节点、32T/512 卡与三级内存 |
 | ZeRO++: Extremely Efficient Collective Communication for Large Model Training | [`zeropp-paper/`](zeropp-paper/) | 3M→0.75M、三次通信的量化与分层 |
 | Language Models are Few-Shot Learners (GPT-3) | [`gpt3-paper/`](gpt3-paper/) | 上下文学习与 175B 的边界 |
+| Scaling Language Models: Methods, Analysis & Insights from Training Gopher | [`gopher-paper/`](gopher-paper/) | 280B、MassiveText、152 任务与“规模买不到推理” |
 | Training Compute-Optimal Large Language Models (Chinchilla) | [`chinchilla-paper/`](chinchilla-paper/) | 400+ 模型、N/D 等比例、70B/1.4T 与 20 token/参数 |
 | Scaling Data-Constrained Language Models | [`data-constrained-paper/`](data-constrained-paper/) | 数据受限、4 epoch 近无损、16 epoch 半衰期与 2× 代码增广 |
 | Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters | [`test-time-compute-paper/`](test-time-compute-paper/) | 难度自适应、PRM 搜索、顺序修订与 14× 交换率 |
@@ -26,7 +37,9 @@
 | Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer (T5) | [`t5-paper/`](t5-paper/) | text-to-text、C4 与系统化消融 |
 | Training language models to follow instructions with human feedback (InstructGPT) | [`instructgpt-paper/`](instructgpt-paper/) | RLHF 三步、偏好评测与对齐税 |
 | Finetuned Language Models Are Zero-Shot Learners (FLAN) | [`flan-paper/`](flan-paper/) | 指令微调、任务簇留出与 20/25 |
+| Multitask Prompted Training Enables Zero-Shot Task Generalization (T0) | [`t0-paper/`](t0-paper/) | 显式多任务、P3 提示池与 9/11 的零样本泛化 |
 | Scaling Instruction-Finetuned Language Models (Flan-PaLM) | [`scaling-flan-paper/`](scaling-flan-paper/) | 1.8K 任务、540B 与思维链的三条规模化轴 |
+| The Flan Collection: Designing Data and Methods for Effective Instruction Tuning | [`flan-collection-paper/`](flan-collection-paper/) | 四个设计决定、3B 对 175B 的口径与单任务微调起点 |
 | Large Language Models are Zero-Shot Reasoners (Zero-shot-CoT) | [`zero-shot-cot-paper/`](zero-shot-cot-paper/) | 一句触发语、12 个任务与 17 个模型 |
 | Large Language Models Are Reasoning Teachers | [`reasoning-teacher-paper/`](reasoning-teacher-paper/) | Fine-tune-CoT、diverse reasoning 与推理蒸馏的起点 |
 | The Last AI Built by Humans: Toward Genuine Recursive Self-Improvement | [`last-ai-rsi-paper/`](last-ai-rsi-paper/) | B0–L5 自主性阶梯、HCI、四个场景与八个工业样本 |
@@ -45,7 +58,16 @@
 | Qwen3 Technical Report | [`qwen3-paper/`](qwen3-paper/) | 36T token、双模式推理与强到弱蒸馏 |
 | Qwen3.5（发布博客 + 模型卡 + Omni 报告） | [`qwen3.5-paper/`](qwen3.5-paper/) | 397B-A17B、3:1 混合注意力与原生多模态 |
 | DeepSeek LLM: Scaling Open-Source Language Models with Longtermism | [`deepseek-llm-paper/`](deepseek-llm-paper/) | 2T token、Scaling Law 与 67B 的开源起点 |
+| Adaptive Mixtures of Local Experts | [`adaptive-mixtures-paper/`](adaptive-mixtures-paper/) | 竞争式误差函数、混合高斯与 2–3 个活跃专家 |
+| Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer | [`sparsely-gated-moe-paper/`](sparsely-gated-moe-paper/) | 稀疏 top-k 门控、shrinking batch 与 137B 的容量账 |
+| GShard: Scaling Giant Models with Conditional Computation and Automatic Sharding | [`gshard-paper/`](gshard-paper/) | 注解 + SPMD 自动分片、top-2 容量与 600B 的 4 天账 |
+| Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity | [`switch-transformers-paper/`](switch-transformers-paper/) | top-1 路由、7× 预训练加速、1.6T 与稳定性配方 |
+| Mixture-of-Experts with Expert Choice Routing | [`expert-choice-paper/`](expert-choice-paper/) | 专家选 token、构造均衡、2× 收敛与 batch 依赖的边界 |
+| ST-MoE: Designing Stable and Transferable Sparse Expert Models | [`st-moe-paper/`](st-moe-paper/) | router z-loss、微调协议与 269B 的 32B 稠密算力档 |
+| Sparse Upcycling: Training Mixture-of-Experts from Dense Checkpoints | [`sparse-upcycling-paper/`](sparse-upcycling-paper/) | 稠密检查点 → 稀疏 MoE、约 50% 沉没成本、Expert Choice 与初始掉点 |
+| OLMoE: Open Mixture-of-Experts Language Models | [`olmoe-paper/`](olmoe-paper/) | 1.3B 激活 / 6.9B 总参数、64 专家 top-8、dropless 与逐项消融 |
 | DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models | [`deepseek-moe-paper/`](deepseek-moe-paper/) | 细粒度专家、共享专家与 40% 算力的 MoE |
+| Scaling Laws for Fine-Grained Mixture of Experts | [`fine-grained-moe-scaling-paper/`](fine-grained-moe-scaling-paper/) | 粒度 G、E=64、20×/40× 与算力最优配置 |
 | DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model | [`deepseek-v2-paper/`](deepseek-v2-paper/) | MLA、236B/21B 与两笔成本账 |
 | DeepSeek-V3 Technical Report | [`deepseek-v3-paper/`](deepseek-v3-paper/) | 671B/37B、aux-loss-free、MTP、FP8 与 2.788M GPU 小时 |
 | DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning | [`deepseek-r1-paper/`](deepseek-r1-paper/) | R1-Zero、四段式流水线与蒸馏 |
@@ -62,3 +84,6 @@
 | Harness Updating Is Not Harness Benefit: Disentangling Evolution Capabilities in Self-Evolving LLM Agents | [`harness-updating-paper/`](harness-updating-paper/) | 更新/受益两种能力、7 模型 × 3 基准、激活失败与遵守失败 |
 | Freehand: The Bitter Lesson Comes to Agent Harnesses | [`freehand-paper/`](freehand-paper/) | 少预设、多交还：shell + memory + meter、11 设置全胜与能力反转 |
 | Dream-RSI: Recursive Self-Improvement through Evolving Worlds | [`dream-rsi-paper/`](dream-rsi-paper/) | 历史即回放模拟器、元层探索策略、9 任务与证据边界 |
+| Let's Verify Step by Step | [`lets-verify-paper/`](lets-verify-paper/) | 过程监督、PRM800K 与 78.2% 的选择准确率 |
+| Training Verifiers to Solve Math Word Problems (GSM8K) | [`gsm8k-paper/`](gsm8k-paper/) | 8.5K 应用题、验证器与 30× 模型规模的账 |
+| LIMA: Less Is More for Alignment | [`lima-paper/`](lima-paper/) | 1,000 条 SFT、表面对齐假说与 43% 的口径 |

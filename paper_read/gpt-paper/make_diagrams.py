@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the four diagrams for the GPT-1 paper-reading article.
+"""Generate the five diagrams for the GPT-1 paper-reading article.
 
 Usage:
     python3 make_diagrams.py
@@ -151,7 +151,94 @@ def fig01():
     return "".join(p)
 
 
-def fig02():
+def fig02_architecture():
+    w, h = 750, 580
+    p = [header(w, h, "GPT-1 的整体结构", "token/位置 embedding 相加 → 12 层 decoder block → linear + softmax")]
+    cx = 250
+
+    # input token sequence
+    p.append(rect(118, 92, 264, 28, GRAY[1], GRAY[2], 14))
+    p.append(text(cx, 111, "输入 token 序列（T 个）", 11, BODY, 600, "middle"))
+    p.append(line(185, 120, 185, 140, LINE, 2, marker="arrow"))
+    p.append(line(315, 120, 315, 140, LINE, 2, marker="arrow"))
+
+    # embeddings
+    p.append(rect(125, 142, 120, 32, BLUE[1], BLUE[2], 6))
+    p.append(text(185, 162, "Token Embedding", 10, BLUE[3], 600, "middle"))
+    p.append(rect(255, 142, 120, 32, TEAL[1], TEAL[2], 6))
+    p.append(text(315, 162, "位置 Embedding", 10, TEAL[3], 600, "middle"))
+    p.append(polyline("185,174 185,198 236,198", LINE, 2, marker="arrow"))
+    p.append(polyline("315,174 315,198 264,198", LINE, 2, marker="arrow"))
+    p.append(circle(cx, 198, 12, GRAY[1], GRAY[2]))
+    p.append(text(cx, 203, "+", 13, INK, 700, "middle"))
+    p.append(line(cx, 210, cx, 222, BLUE[0], 2, marker="arrow-blue"))
+
+    # transformer block container (stacked look)
+    p.append(rect(112, 230, 276, 186, "#f8fafc", GRAY[2], 10))
+    p.append(rect(120, 224, 260, 186, "#f8fafc", BLUE[2], 10))
+    p.append(text(cx, 245, "Transformer Block（×12）", 11.5, BLUE[3], 700, "middle"))
+    p.append(rect(135, 254, 230, 28, BLUE[1], BLUE[2], 6))
+    p.append(text(cx, 272, "Masked Multi-Head Self-Attention", 10, BLUE[3], 600, "middle"))
+    p.append(rect(135, 290, 230, 20, GRAY[1], GRAY[2], 6))
+    p.append(text(cx, 304, "Add & Norm", 10, BODY, 600, "middle"))
+    p.append(rect(135, 318, 230, 28, ORANGE[1], ORANGE[2], 6))
+    p.append(text(cx, 336, "Feed Forward（3072，GELU）", 10, ORANGE[3], 600, "middle"))
+    p.append(rect(135, 354, 230, 20, GRAY[1], GRAY[2], 6))
+    p.append(text(cx, 368, "Add & Norm", 10, BODY, 600, "middle"))
+
+    # flow inside block
+    p.append(line(cx, 282, cx, 290, LINE, 2))
+    p.append(line(cx, 310, cx, 318, LINE, 2))
+    p.append(line(cx, 346, cx, 354, LINE, 2))
+
+    # residuals on the left
+    p.append(polyline("135,262 103,262 103,300 135,300", GRAY[0], 1.4, marker="arrow"))
+    p.append(polyline("135,326 103,326 103,364 135,364", GRAY[0], 1.4, marker="arrow"))
+    p.append(
+        f'<text x="0" y="0" transform="translate(92,330) rotate(-90)" font-size="10" '
+        f'fill="{MUTED}" font-weight="400" text-anchor="middle">残差</text>'
+    )
+
+    # final norm and output
+    p.append(line(cx, 374, cx, 422, LINE, 2, marker="arrow"))
+    p.append(rect(150, 424, 200, 22, TEAL[1], TEAL[2], 6))
+    p.append(text(cx, 439, "LayerNorm（最后再加一层）", 9.5, TEAL[3], 600, "middle"))
+    p.append(line(cx, 446, cx, 456, LINE, 2, marker="arrow"))
+    p.append(rect(150, 458, 200, 28, PURPLE[1], PURPLE[2], 6))
+    p.append(text(cx, 476, "Linear + Softmax", 10.5, PURPLE[3], 600, "middle"))
+    p.append(line(cx, 486, cx, 496, LINE, 2, marker="arrow"))
+    p.append(rect(130, 498, 240, 30, "#f8fafc", GRAY[2], 8))
+    p.append(text(cx, 517, "输出：下一个 token 的概率分布", 10, BODY, 600, "middle"))
+
+    # spec card
+    p.append(rect(452, 100, 272, 242, "#f8fafc", GRAY[2], 10))
+    p.append(text(468, 124, "关键规格", 12, INK, 700))
+    specs = [
+        "12 层 decoder-only Transformer",
+        "hidden 768 · 12 个 attention head",
+        "FFN 内层 3072 · GELU",
+        "上下文窗口 512 token",
+        "BPE 40,000 merges",
+        "可学习位置编码（非正弦）",
+    ]
+    for i, spec in enumerate(specs):
+        y = 152 + i * 30
+        p.append(circle(470, y - 4, 3, BLUE[0]))
+        p.append(text(482, y, spec, 10, BODY, 400))
+
+    # objective card
+    p.append(rect(452, 360, 272, 140, ORANGE[1], ORANGE[2], 10))
+    p.append(text(468, 384, "预训练目标：语言模型", 12, ORANGE[3], 700))
+    p.append(text(468, 410, "L1 = Σ log P(u_i | u_<i)", 10.5, BODY, 600))
+    p.append(text(468, 436, "标准 next-token prediction", 9.5, MUTED, 400))
+    p.append(text(468, 458, "causal mask：只看左侧上下文", 9.5, MUTED, 400))
+    p.append(text(468, 480, "输出层与 token embedding 共享权重", 9.5, MUTED, 400))
+
+    p.append(footer("causal mask 让每个位置只能看到左侧；微调时取 [Extract] 位置的表示接分类头", 564))
+    return "".join(p)
+
+
+def fig03_input_transforms():
     w, h = 750, 430
     p = [header(w, h, "任务感知的输入变换", "把结构化输入拍平成一条 token 序列；用 [Start]、[Extract] 和分隔符区分")]
     rows = [
@@ -245,7 +332,7 @@ DELTAS = [
 ]
 
 
-def fig03():
+def fig04_deltas():
     w, h = 750, 430
     p = [header(w, h, "9 胜 3 负：GPT-1 相对此前最好结果", "12 个 NLU 数据集；差值 = GPT-1 - 此前最好（点）")]
 
@@ -279,7 +366,7 @@ def fig03():
     return "".join(p)
 
 
-def fig04():
+def fig05_ablation():
     w, h = 750, 430
     p = [header(w, h, "消融：预训练是最大贡献", "平均分是 8 个任务的无加权平均；括号内是相对完整模型的差值")]
 
@@ -318,9 +405,10 @@ def main() -> None:
     IMG_DIR.mkdir(parents=True, exist_ok=True)
     figures = {
         "fig01-two-stage": fig01,
-        "fig02-input-transforms": fig02,
-        "fig03-deltas": fig03,
-        "fig04-ablation": fig04,
+        "fig02-architecture": fig02_architecture,
+        "fig03-input-transforms": fig03_input_transforms,
+        "fig04-deltas": fig04_deltas,
+        "fig05-ablation": fig05_ablation,
     }
     for name, fn in figures.items():
         path = IMG_DIR / f"{name}.svg"

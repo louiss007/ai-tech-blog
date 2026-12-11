@@ -44,6 +44,9 @@
 <figure style="margin:24px 0;text-align:center;"><img src="images/fig01-two-stage.png" alt="GPT-1 的两阶段训练" style="width:100%;max-width:100%;border-radius:8px;display:block;margin:0 auto;"></figure>
 <p style="margin:22px 0;font-size:14px;line-height:1.8;color:#64748b;text-align:center;">图 1：先在 BooksCorpus 上学下一个 token，再复制参数到下游任务做微调。</p>
 <h2 style="margin:40px 0 16px;padding-left:12px;border-left:5px solid #2563eb;font-size:20px;line-height:1.5;font-weight:700;color:#0f172a;">03 | 架构与训练：12 层 decoder-only</h2>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">先看整体结构：</p>
+<figure style="margin:24px 0;text-align:center;"><img src="images/fig02-architecture.png" alt="GPT-1 的整体结构" style="width:100%;max-width:100%;border-radius:8px;display:block;margin:0 auto;"></figure>
+<p style="margin:22px 0;font-size:14px;line-height:1.8;color:#64748b;text-align:center;">图 2：token 和位置 embedding 相加后过 12 层 decoder block；最后加一层 LayerNorm，再接线性层 + softmax 预测下一个 token。</p>
 <p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">GPT-1 的模型规格如下：</p>
 <ul style="margin:0 0 18px;padding-left:24px;color:#374151;"><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">12 层 decoder-only Transformer；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">768 维 hidden state，12 个 attention head；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">FFN 内层 3072；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">40,000 个 BPE merge；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">512 token 的上下文窗口；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">100 个 epoch，batch size 64；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">Adam，最大学习率 2.5e-4，前 2000 步线性 warmup，之后 cosine 衰减；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">GELU 激活；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">可学习位置编码，不是正弦编码；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">dropout 0.1，L2 正则 0.01。</li></ul>
 <p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">dropout 加在 residual、embedding 和 attention 上；L2 只作用在非 bias、非 gain 的权重上。预处理用 ftfy 清洗文本、spaCy 分词。论文没有解释为什么换掉正弦位置编码；从后来的实践看，可学习位置编码在固定上下文长度下更灵活，但不能直接外推。</p>
@@ -62,8 +65,8 @@
 <p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">论文实际用的是随机初始化的 start/end token 和分隔符 <span style="padding:2px 6px;border-radius:4px;background:#f1f5f9;color:#be123c;font-size:14px;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;">$</span>；这里用 [Start]、[Extract]、[Delim] 代指。相似度任务要跑两个顺序，是因为模型不知道哪句是前提、哪句是假设；问答任务要对每个候选答案分别打分，是因为答案空间是离散的，不能直接生成。</p>
 <p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">[Start] 和 [Extract] 是随机初始化的特殊 token；分类时取 [Extract] 位置的表示接线性层，这是 GPT-1 的固定套路。</p>
 <p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">这套方法的代价是：每个任务都要手写模板，模板设计得好不好会影响效果。它不是一个通用的“自然语言指令”接口，而是“把任务结构翻译成 token 序列”的工程方法。</p>
-<figure style="margin:24px 0;text-align:center;"><img src="images/fig02-input-transforms.png" alt="任务感知的输入变换" style="width:100%;max-width:100%;border-radius:8px;display:block;margin:0 auto;"></figure>
-<p style="margin:22px 0;font-size:14px;line-height:1.8;color:#64748b;text-align:center;">图 2：分类、蕴含、相似度、问答都被拍平成 token 序列；分隔符和 [Extract] 是任务适配的一部分。</p>
+<figure style="margin:24px 0;text-align:center;"><img src="images/fig03-input-transforms.png" alt="任务感知的输入变换" style="width:100%;max-width:100%;border-radius:8px;display:block;margin:0 auto;"></figure>
+<p style="margin:22px 0;font-size:14px;line-height:1.8;color:#64748b;text-align:center;">图 3：分类、蕴含、相似度、问答都被拍平成 token 序列；分隔符和 [Extract] 是任务适配的一部分。</p>
 <p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">这套“task-aware input transformations”是 GPT-1 最容易被忽略的贡献。它证明了：只要输入格式设计得好，一个通用模型可以覆盖多种任务结构。</p>
 <h2 style="margin:40px 0 16px;padding-left:12px;border-left:5px solid #2563eb;font-size:20px;line-height:1.5;font-weight:700;color:#0f172a;">05 | 实验：9/12 SOTA，但不是全赢</h2>
 <p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">论文的基线包括 ESIM+ELMo、CAFE、Stochastic Answer Network、GenSen、Multi-task BiLSTM+Attn、Dynamic Fusion Net、BiAttention MRU、TF-KLD、Sparse byte mLSTM、ECNU ensemble 等。它没有只挑弱基线，很多对比对象是当时的 SOTA 或 ensemble；9/12 的含金量来自这里。</p>
@@ -78,8 +81,8 @@
 <p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">GLUE 总分 72.8，表里此前最好是 68.9，高 3.9 个点。论文引言写“5.5%”，按表算是约 5.7% 的相对提升；两个口径不同。</p>
 <p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">RTE 是一个值得注意的反例：它只有 2,490 条训练样本，GPT-1 输给多任务 BiLSTM。这说明“通用预训练”不是在所有小数据集上都自动更好。</p>
 <p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">CoLA 的提升虽然大（+10.4），但 CoLA 本身只有约 10k 条训练样本，指标噪声不小；45.4 的 Matthews correlation 也不能直接理解为“语法能力提升了 10 个点”。读这类小数据集的结果，要保留方差意识。</p>
-<figure style="margin:24px 0;text-align:center;"><img src="images/fig03-deltas.png" alt="9 胜 3 负" style="width:100%;max-width:100%;border-radius:8px;display:block;margin:0 auto;"></figure>
-<p style="margin:22px 0;font-size:14px;line-height:1.8;color:#64748b;text-align:center;">图 3：12 个数据集里 9 个超过此前最好；RTE、SST-2、MRPC 三个没有。</p>
+<figure style="margin:24px 0;text-align:center;"><img src="images/fig04-deltas.png" alt="9 胜 3 负" style="width:100%;max-width:100%;border-radius:8px;display:block;margin:0 auto;"></figure>
+<p style="margin:22px 0;font-size:14px;line-height:1.8;color:#64748b;text-align:center;">图 4：12 个数据集里 9 个超过此前最好；RTE、SST-2、MRPC 三个没有。</p>
 <h2 style="margin:40px 0 16px;padding-left:12px;border-left:5px solid #2563eb;font-size:20px;line-height:1.5;font-weight:700;color:#0f172a;">06 | 分析：预训练、层数、零样本、消融</h2>
 <p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">论文的分析部分回答了三个问题：预训练到底贡献了什么、每一层有没有用、模型有没有零样本能力。</p>
 <p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;"><strong style="color:#111827;font-weight:600;">层数迁移。</strong> 把预训练模型的前 k 层迁移到下游，k 从 0 增加到 12。结果是：只迁移 embedding 就有提升；每多一层都继续涨；完整迁移在 MultiNLI 上最多带来 9% 的提升。说明 12 层里没有“完全没用”的层。</p>
@@ -94,8 +97,8 @@
 <p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">LSTM 版本平均低 5.6 分；它只在 MRPC 上比完整模型高（83.2 对 82.3）。但注意，去掉辅助 LM 的 Transformer 在 MRPC 上是 84.9，仍然高于 LSTM。所以“LSTM 只在 MRPC 赢”这句话，是相对完整模型说的，不是相对所有 Transformer 变体。</p>
 <p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">预训练是最大贡献：没有它，平均分掉 14.8。Transformer 比 LSTM 好 5.6；辅助 LM 目标是任务相关的，不是无条件有用。</p>
 <p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">不过，论文对“辅助 LM 目标为什么对大数据集更有用”的解释还是假设性的：它没有做控制变量实验来分离数据规模、任务类型和优化步数。这个结论更适合当作经验观察，而不是定论。</p>
-<figure style="margin:24px 0;text-align:center;"><img src="images/fig04-ablation.png" alt="消融结果" style="width:100%;max-width:100%;border-radius:8px;display:block;margin:0 auto;"></figure>
-<p style="margin:22px 0;font-size:14px;line-height:1.8;color:#64748b;text-align:center;">图 4：预训练贡献最大；无辅助 LM 平均略高，但 NLI/QNLI 下降。</p>
+<figure style="margin:24px 0;text-align:center;"><img src="images/fig05-ablation.png" alt="消融结果" style="width:100%;max-width:100%;border-radius:8px;display:block;margin:0 auto;"></figure>
+<p style="margin:22px 0;font-size:14px;line-height:1.8;color:#64748b;text-align:center;">图 5：预训练贡献最大；无辅助 LM 平均略高，但 NLI/QNLI 下降。</p>
 <h2 style="margin:40px 0 16px;padding-left:12px;border-left:5px solid #2563eb;font-size:20px;line-height:1.5;font-weight:700;color:#0f172a;">07 | 边界与影响：GPT-1 留下了什么</h2>
 <p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">GPT-1 确立了三件事：</p>
 <ul style="margin:0 0 18px;padding-left:24px;color:#374151;"><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">生成式预训练 + 判别式微调的两阶段范式；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">用任务感知的输入变换，而不是任务特定的架构；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">decoder-only Transformer 可以做 NLU，不只是生成。</li></ul>
