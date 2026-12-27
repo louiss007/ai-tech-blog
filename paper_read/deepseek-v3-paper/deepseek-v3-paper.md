@@ -777,71 +777,72 @@ V3 留给后来的东西，主要不是某个单点技巧，而是一套“把�
 
 ## 参考文献
 
-1. Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, L., Polosukhin, I. Attention Is All You Need. NeurIPS, 2017.
-2. Shazeer, N. Fast Transformer Decoding: One Write-Head Is All You Need. arXiv:1911.02150, 2019.
-3. Ainslie, J., Lee-Thorp, J., de Jong, M., Zemlyanskiy, Y., Lebrón, F., Sanghai, S. GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints. arXiv:2305.13245, 2023.
-4. Su, J., Ahmed, M., Lu, Y., Pan, S., Bo, W., Liu, Y. RoFormer: Enhanced Transformer with Rotary Position Embedding. Neurocomputing, 2024.
-5. Peng, B., Quesnelle, J., Fan, H., Shippole, E. YaRN: Efficient Context Window Extension of Large Language Models. arXiv:2309.00071, 2023.
-6. Dai, D., Deng, C., Zhao, C., et al. DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models. arXiv:2401.06066, 2024.
-7. DeepSeek-AI. DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model. arXiv:2405.04434, 2024.
-8. DeepSeek-AI. DeepSeek LLM: Scaling Open-Source Language Models with Longtermism. arXiv:2401.02954, 2024.
-9. DeepSeek-AI. DeepSeek-Coder-V2: Breaking the Barrier of Closed-Source Models in Code Intelligence. arXiv:2406.11931, 2024.
-10. DeepSeek-AI. DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning. arXiv:2501.12948, 2025.
-11. Wang, L., Gao, H., Zhao, C., Sun, X., Dai, D. Auxiliary-Loss-Free Load Balancing Strategy for Mixture-of-Experts. arXiv:2408.15664, 2024.
-12. Gloeckle, F., Idrissi, B. Y., Rozière, B., Lopez-Paz, D., Synnaeve, G. Better & Faster Large Language Models via Multi-Token Prediction. ICML, 2024.
-13. Li, Y., Wei, F., Zhang, C., Zhang, H. EAGLE: Speculative Sampling Requires Rethinking Feature Uncertainty. ICML, 2024.
-14. Leviathan, Y., Kalman, M., Matias, Y. Fast Inference from Transformers via Speculative Decoding. ICML, 2023.
-15. Xia, H., Ge, T., Wang, P., Chen, S.-Q., Wei, F., Sui, Z. Speculative Decoding: Exploiting Speculative Execution for Accelerating Seq2Seq Generation. Findings of EMNLP, 2023.
-16. Lepikhin, D., Lee, H., Xu, Y., Chen, D., Firat, O., Huang, Y., Krikun, M., Shazeer, N., Chen, Z. GShard: Scaling Giant Models with Conditional Computation and Automatic Sharding. ICLR, 2021.
-17. Fedus, W., Zoph, B., Shazeer, N. Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity. arXiv:2101.03961, 2021.
-18. Shazeer, N., Mirhoseini, A., Maziarz, K., Davis, A., Le, Q. V., Hinton, G. E., Dean, J. Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer. ICLR, 2017.
-19. Du, N., Huang, Y., Dai, A. M., et al. GLaM: Efficient Scaling of Language Models with Mixture-of-Experts. ICML, 2022.
-20. Rajbhandari, S., Rasley, J., Ruwase, O., He, Y. ZeRO: Memory Optimizations Toward Training Trillion Parameter Models. SC, 2020.
-21. Qi, P., Wan, X., Huang, G., Lin, M. Zero Bubble Pipeline Parallelism. arXiv:2401.10241, 2024.
-22. Harlap, A., Narayanan, D., Phanishayee, A., Seshadri, V., Devanur, N., Ganger, G., Gibbons, P. PipeDream: Fast and Efficient Pipeline Parallel DNN Training. arXiv:1806.03377, 2018.
-23. Li, S., Hoefler, T. Chimera: Efficiently Training Large-Scale Neural Networks with Bidirectional Pipelines. SC, 2021.
-24. Kwon, W., Li, Z., Zhuang, S., et al. Efficient Memory Management for Large Language Model Serving with PagedAttention. SOSP, 2023.
-25. Micikevicius, P., Stosic, D., Burgess, N., et al. FP8 Formats for Deep Learning. arXiv:2209.05433, 2022.
-26. Rouhani, B. D., Zhao, R., More, A., et al. Microscaling Data Formats for Deep Learning. arXiv:2310.10537, 2023.
-27. Dettmers, T., Lewis, M., Belkada, Y., Zettlemoyer, L. GPT3.int8(): 8-bit Matrix Multiplication for Transformers at Scale. NeurIPS, 2022.
-28. Peng, H., Wu, K., Wei, Y., et al. FP8-LM: Training FP8 Large Language Models. arXiv:2310.18313, 2023.
-29. Kalamkar, D., Mudigere, D., Mellempudi, N., et al. A Study of BFLOAT16 for Deep Learning Training. arXiv:1905.12322, 2019.
-30. Narang, S., Diamos, G., Elsen, E., et al. Mixed Precision Training. ICLR, 2018.
-31. Fishman, M., Chmiel, B., Banner, R., Soudry, D. Scaling FP8 Training to Trillion-Token LLMs. arXiv:2409.12517, 2024.
-32. Sun, M., Chen, X., Kolter, J. Z., Liu, Z. Massive Activations in Large Language Models. arXiv:2402.17762, 2024.
-33. Loshchilov, I., Hutter, F. Decoupled Weight Decay Regularization. ICLR, 2019.
-34. Shao, Z., Wang, P., Zhu, Q., Xu, R., Song, J., Bi, X., Zhang, H., Zhang, M., Li, Y. K., Wu, Y., Guo, D. DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models. arXiv:2402.03300, 2024.
-35. Bai, Y., Kadavath, S., Kundu, S., et al. Constitutional AI: Harmlessness from AI Feedback. arXiv:2212.08073, 2022.
-36. Ouyang, L., Wu, J., Jiang, X., et al. Training Language Models to Follow Instructions with Human Feedback. NeurIPS, 2022.
-37. Dubois, Y., Galambosi, B., Liang, P., Hashimoto, T. B. Length-Controlled AlpacaEval: A Simple Way to Debias Automatic Evaluators. arXiv:2404.04475, 2024.
-38. Li, T., Chiang, W.-L., Frick, E., Dunlap, L., Wu, T., Zhu, B., Gonzalez, J. E., Stoica, I. From Crowdsourced Data to High-Quality Benchmarks: Arena-Hard and BenchBuilder Pipeline. arXiv:2406.11939, 2024.
-39. Lambert, N., Pyatkin, V., Morrison, J., et al. RewardBench: Evaluating Reward Models for Language Modeling. arXiv:2403.13787, 2024.
-40. Zheng, L., Chiang, W.-L., Sheng, Y., et al. Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. NeurIPS, 2023.
-41. Zhou, J., Lu, T., Mishra, S., Brahma, S., Basu, S., Luan, Y., Zhou, D., Hou, L. Instruction-Following Evaluation for Large Language Models. arXiv:2311.07911, 2023.
-42. Krishna, S., Krishna, K., Mohananey, A., Schwarcz, S., Stambler, A., Upadhyay, S., Faruqui, M. Fact, Fetch, and Reason: A Unified Evaluation of Retrieval-Augmented Generation. arXiv:2409.12941, 2024.
-43. Bai, J., Tu, S., Zhang, J., et al. LongBench v2: Towards Deeper Understanding and Reasoning on Realistic Long-Context Multitasks. arXiv:2412.15204, 2024.
-44. Rein, D., Hou, B. L., Stickland, A. C., et al. GPQA: A Graduate-Level Google-Proof Q&A Benchmark. arXiv:2311.12022, 2023.
-45. OpenAI. Introducing SimpleQA. 2024.
-46. He, Y., Li, S., Liu, J., et al. Chinese SimpleQA: A Chinese Factuality Evaluation for Large Language Models. arXiv:2411.07140, 2024.
-47. Xia, C. S., Deng, Y., Dunn, S., Zhang, L. Agentless: Demystifying LLM-Based Software Engineering Agents. arXiv, 2024.
-48. Jain, N., Han, K., Gu, A., et al. LiveCodeBench: Holistic and Contamination Free Evaluation of Large Language Models for Code. arXiv:2403.07974, 2024.
-49. Chen, M., Tworek, J., Jun, H., et al. Evaluating Large Language Models Trained on Code. arXiv:2107.03374, 2021.
-50. Austin, J., Odena, A., Nye, M., et al. Program Synthesis with Large Language Models. arXiv:2108.07732, 2021.
-51. Cobbe, K., Kosaraju, V., Bavarian, M., et al. Training Verifiers to Solve Math Word Problems. arXiv:2110.14168, 2021.
-52. Hendrycks, D., Burns, C., Kadavath, S., et al. Measuring Mathematical Problem Solving with the MATH Dataset. arXiv:2103.03874, 2021.
-53. Hendrycks, D., Burns, C., Basart, S., Zou, A., Mazeika, M., Song, D., Steinhardt, J. Measuring Massive Multitask Language Understanding. ICLR, 2021.
-54. Wang, Y., Ma, X., Zhang, G., et al. MMLU-Pro: A More Robust and Challenging Multi-Task Language Understanding Benchmark. arXiv:2406.01574, 2024.
-55. Gema, A. P., Leang, J. O. J., Hong, G., et al. Are We Done with MMLU? arXiv:2406.04127, 2024.
-56. Huang, Y., Bai, Y., Zhu, Z., et al. C-Eval: A Multi-Level Multi-Discipline Chinese Evaluation Suite for Foundation Models. NeurIPS, 2023.
-57. Li, H., Zhang, Y., Koto, F., Yang, Y., Zhao, H., Gong, Y., Duan, N., Baldwin, T. CMMLU: Measuring Massive Multitask Language Understanding in Chinese. arXiv:2306.09212, 2023.
-58. Suzgun, M., Scales, N., Schärli, N., et al. Challenging BIG-Bench Tasks and Whether Chain-of-Thought Can Solve Them. arXiv:2210.09261, 2022.
-59. Gao, L., Biderman, S., Black, S., et al. The Pile: An 800GB Dataset of Diverse Text for Language Modeling. arXiv:2101.00027, 2020.
-60. AI@Meta. Llama 3.1 Model Card. 2024.
-61. Qwen. Qwen2.5: A Party of Foundation Models. 2024.
-62. OpenAI. Hello GPT-4o. 2024.
-63. Anthropic. Claude 3.5 Sonnet. 2024.
-64. Ding, H., Wang, Z., Paolini, G., Kumar, V., Deoras, A., Roth, D., Soatto, S. Fewer Truncations Improve Language Modeling. arXiv:2404.10830, 2024.
-65. Shibata, Y., Kida, T., Fukamachi, S., Takeda, M., Shinohara, A., Shinohara, T., Arikawa, S. Byte Pair Encoding: A Text Compression Scheme That Accelerates Pattern Matching. 1999.
-66. Graham, R. L., Bureddy, D., Lui, P., et al. Scalable Hierarchical Aggregation Protocol (SHArP): A Hardware Architecture for Efficient Data Reduction. COMHPC, 2016.
-67. NVIDIA. TransformerEngine. 2024.
-68. Thakkar, V., Ramani, P., Cecka, C., et al. CUTLASS. 2023.
+1. DeepSeek-AI. DeepSeek-V3 Technical Report. arXiv:2412.19437, 2024.
+2. Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, L., Polosukhin, I. Attention Is All You Need. NeurIPS, 2017.
+3. Shazeer, N. Fast Transformer Decoding: One Write-Head Is All You Need. arXiv:1911.02150, 2019.
+4. Ainslie, J., Lee-Thorp, J., de Jong, M., Zemlyanskiy, Y., Lebrón, F., Sanghai, S. GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints. arXiv:2305.13245, 2023.
+5. Su, J., Ahmed, M., Lu, Y., Pan, S., Bo, W., Liu, Y. RoFormer: Enhanced Transformer with Rotary Position Embedding. Neurocomputing, 2024.
+6. Peng, B., Quesnelle, J., Fan, H., Shippole, E. YaRN: Efficient Context Window Extension of Large Language Models. arXiv:2309.00071, 2023.
+7. Dai, D., Deng, C., Zhao, C., et al. DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models. arXiv:2401.06066, 2024.
+8. DeepSeek-AI. DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model. arXiv:2405.04434, 2024.
+9. DeepSeek-AI. DeepSeek LLM: Scaling Open-Source Language Models with Longtermism. arXiv:2401.02954, 2024.
+10. DeepSeek-AI. DeepSeek-Coder-V2: Breaking the Barrier of Closed-Source Models in Code Intelligence. arXiv:2406.11931, 2024.
+11. DeepSeek-AI. DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning. arXiv:2501.12948, 2025.
+12. Wang, L., Gao, H., Zhao, C., Sun, X., Dai, D. Auxiliary-Loss-Free Load Balancing Strategy for Mixture-of-Experts. arXiv:2408.15664, 2024.
+13. Gloeckle, F., Idrissi, B. Y., Rozière, B., Lopez-Paz, D., Synnaeve, G. Better & Faster Large Language Models via Multi-Token Prediction. ICML, 2024.
+14. Li, Y., Wei, F., Zhang, C., Zhang, H. EAGLE: Speculative Sampling Requires Rethinking Feature Uncertainty. ICML, 2024.
+15. Leviathan, Y., Kalman, M., Matias, Y. Fast Inference from Transformers via Speculative Decoding. ICML, 2023.
+16. Xia, H., Ge, T., Wang, P., Chen, S.-Q., Wei, F., Sui, Z. Speculative Decoding: Exploiting Speculative Execution for Accelerating Seq2Seq Generation. Findings of EMNLP, 2023.
+17. Lepikhin, D., Lee, H., Xu, Y., Chen, D., Firat, O., Huang, Y., Krikun, M., Shazeer, N., Chen, Z. GShard: Scaling Giant Models with Conditional Computation and Automatic Sharding. ICLR, 2021.
+18. Fedus, W., Zoph, B., Shazeer, N. Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity. arXiv:2101.03961, 2021.
+19. Shazeer, N., Mirhoseini, A., Maziarz, K., Davis, A., Le, Q. V., Hinton, G. E., Dean, J. Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer. ICLR, 2017.
+20. Du, N., Huang, Y., Dai, A. M., et al. GLaM: Efficient Scaling of Language Models with Mixture-of-Experts. ICML, 2022.
+21. Rajbhandari, S., Rasley, J., Ruwase, O., He, Y. ZeRO: Memory Optimizations Toward Training Trillion Parameter Models. SC, 2020.
+22. Qi, P., Wan, X., Huang, G., Lin, M. Zero Bubble Pipeline Parallelism. arXiv:2401.10241, 2024.
+23. Harlap, A., Narayanan, D., Phanishayee, A., Seshadri, V., Devanur, N., Ganger, G., Gibbons, P. PipeDream: Fast and Efficient Pipeline Parallel DNN Training. arXiv:1806.03377, 2018.
+24. Li, S., Hoefler, T. Chimera: Efficiently Training Large-Scale Neural Networks with Bidirectional Pipelines. SC, 2021.
+25. Kwon, W., Li, Z., Zhuang, S., et al. Efficient Memory Management for Large Language Model Serving with PagedAttention. SOSP, 2023.
+26. Micikevicius, P., Stosic, D., Burgess, N., et al. FP8 Formats for Deep Learning. arXiv:2209.05433, 2022.
+27. Rouhani, B. D., Zhao, R., More, A., et al. Microscaling Data Formats for Deep Learning. arXiv:2310.10537, 2023.
+28. Dettmers, T., Lewis, M., Belkada, Y., Zettlemoyer, L. GPT3.int8(): 8-bit Matrix Multiplication for Transformers at Scale. NeurIPS, 2022.
+29. Peng, H., Wu, K., Wei, Y., et al. FP8-LM: Training FP8 Large Language Models. arXiv:2310.18313, 2023.
+30. Kalamkar, D., Mudigere, D., Mellempudi, N., et al. A Study of BFLOAT16 for Deep Learning Training. arXiv:1905.12322, 2019.
+31. Narang, S., Diamos, G., Elsen, E., et al. Mixed Precision Training. ICLR, 2018.
+32. Fishman, M., Chmiel, B., Banner, R., Soudry, D. Scaling FP8 Training to Trillion-Token LLMs. arXiv:2409.12517, 2024.
+33. Sun, M., Chen, X., Kolter, J. Z., Liu, Z. Massive Activations in Large Language Models. arXiv:2402.17762, 2024.
+34. Loshchilov, I., Hutter, F. Decoupled Weight Decay Regularization. ICLR, 2019.
+35. Shao, Z., Wang, P., Zhu, Q., Xu, R., Song, J., Bi, X., Zhang, H., Zhang, M., Li, Y. K., Wu, Y., Guo, D. DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models. arXiv:2402.03300, 2024.
+36. Bai, Y., Kadavath, S., Kundu, S., et al. Constitutional AI: Harmlessness from AI Feedback. arXiv:2212.08073, 2022.
+37. Ouyang, L., Wu, J., Jiang, X., et al. Training Language Models to Follow Instructions with Human Feedback. NeurIPS, 2022.
+38. Dubois, Y., Galambosi, B., Liang, P., Hashimoto, T. B. Length-Controlled AlpacaEval: A Simple Way to Debias Automatic Evaluators. arXiv:2404.04475, 2024.
+39. Li, T., Chiang, W.-L., Frick, E., Dunlap, L., Wu, T., Zhu, B., Gonzalez, J. E., Stoica, I. From Crowdsourced Data to High-Quality Benchmarks: Arena-Hard and BenchBuilder Pipeline. arXiv:2406.11939, 2024.
+40. Lambert, N., Pyatkin, V., Morrison, J., et al. RewardBench: Evaluating Reward Models for Language Modeling. arXiv:2403.13787, 2024.
+41. Zheng, L., Chiang, W.-L., Sheng, Y., et al. Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. NeurIPS, 2023.
+42. Zhou, J., Lu, T., Mishra, S., Brahma, S., Basu, S., Luan, Y., Zhou, D., Hou, L. Instruction-Following Evaluation for Large Language Models. arXiv:2311.07911, 2023.
+43. Krishna, S., Krishna, K., Mohananey, A., Schwarcz, S., Stambler, A., Upadhyay, S., Faruqui, M. Fact, Fetch, and Reason: A Unified Evaluation of Retrieval-Augmented Generation. arXiv:2409.12941, 2024.
+44. Bai, J., Tu, S., Zhang, J., et al. LongBench v2: Towards Deeper Understanding and Reasoning on Realistic Long-Context Multitasks. arXiv:2412.15204, 2024.
+45. Rein, D., Hou, B. L., Stickland, A. C., et al. GPQA: A Graduate-Level Google-Proof Q&A Benchmark. arXiv:2311.12022, 2023.
+46. OpenAI. Introducing SimpleQA. 2024.
+47. He, Y., Li, S., Liu, J., et al. Chinese SimpleQA: A Chinese Factuality Evaluation for Large Language Models. arXiv:2411.07140, 2024.
+48. Xia, C. S., Deng, Y., Dunn, S., Zhang, L. Agentless: Demystifying LLM-Based Software Engineering Agents. arXiv, 2024.
+49. Jain, N., Han, K., Gu, A., et al. LiveCodeBench: Holistic and Contamination Free Evaluation of Large Language Models for Code. arXiv:2403.07974, 2024.
+50. Chen, M., Tworek, J., Jun, H., et al. Evaluating Large Language Models Trained on Code. arXiv:2107.03374, 2021.
+51. Austin, J., Odena, A., Nye, M., et al. Program Synthesis with Large Language Models. arXiv:2108.07732, 2021.
+52. Cobbe, K., Kosaraju, V., Bavarian, M., et al. Training Verifiers to Solve Math Word Problems. arXiv:2110.14168, 2021.
+53. Hendrycks, D., Burns, C., Kadavath, S., et al. Measuring Mathematical Problem Solving with the MATH Dataset. arXiv:2103.03874, 2021.
+54. Hendrycks, D., Burns, C., Basart, S., Zou, A., Mazeika, M., Song, D., Steinhardt, J. Measuring Massive Multitask Language Understanding. ICLR, 2021.
+55. Wang, Y., Ma, X., Zhang, G., et al. MMLU-Pro: A More Robust and Challenging Multi-Task Language Understanding Benchmark. arXiv:2406.01574, 2024.
+56. Gema, A. P., Leang, J. O. J., Hong, G., et al. Are We Done with MMLU? arXiv:2406.04127, 2024.
+57. Huang, Y., Bai, Y., Zhu, Z., et al. C-Eval: A Multi-Level Multi-Discipline Chinese Evaluation Suite for Foundation Models. NeurIPS, 2023.
+58. Li, H., Zhang, Y., Koto, F., Yang, Y., Zhao, H., Gong, Y., Duan, N., Baldwin, T. CMMLU: Measuring Massive Multitask Language Understanding in Chinese. arXiv:2306.09212, 2023.
+59. Suzgun, M., Scales, N., Schärli, N., et al. Challenging BIG-Bench Tasks and Whether Chain-of-Thought Can Solve Them. arXiv:2210.09261, 2022.
+60. Gao, L., Biderman, S., Black, S., et al. The Pile: An 800GB Dataset of Diverse Text for Language Modeling. arXiv:2101.00027, 2020.
+61. AI@Meta. Llama 3.1 Model Card. 2024.
+62. Qwen. Qwen2.5: A Party of Foundation Models. 2024.
+63. OpenAI. Hello GPT-4o. 2024.
+64. Anthropic. Claude 3.5 Sonnet. 2024.
+65. Ding, H., Wang, Z., Paolini, G., Kumar, V., Deoras, A., Roth, D., Soatto, S. Fewer Truncations Improve Language Modeling. arXiv:2404.10830, 2024.
+66. Shibata, Y., Kida, T., Fukamachi, S., Takeda, M., Shinohara, A., Shinohara, T., Arikawa, S. Byte Pair Encoding: A Text Compression Scheme That Accelerates Pattern Matching. 1999.
+67. Graham, R. L., Bureddy, D., Lui, P., et al. Scalable Hierarchical Aggregation Protocol (SHArP): A Hardware Architecture for Efficient Data Reduction. COMHPC, 2016.
+68. NVIDIA. TransformerEngine. 2024.
+69. Thakkar, V., Ramani, P., Cecka, C., et al. CUTLASS. 2023.

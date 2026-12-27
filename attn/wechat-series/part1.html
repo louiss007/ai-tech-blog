@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>注意力机制详解（一）：RNN 的瓶颈，和“查字典”式的 QKV</title>
+</head>
+<body style="margin:0;padding:0;background:#ffffff;">
+<section style="max-width:677px;margin:0 auto;padding:24px 20px 48px;background:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;font-size:16px;line-height:1.8;color:#374151;letter-spacing:0.4px;">
+<h1 style="margin:0 0 18px;font-size:24px;line-height:1.45;font-weight:700;color:#111827;letter-spacing:0.5px;">注意力机制详解（一）：RNN 的瓶颈，和“查字典”式的 QKV</h1>
+<blockquote style="margin:18px 0;padding:14px 18px;background:#f0f7ff;border-left:4px solid #2563eb;border-radius:0 6px 6px 0;color:#1e3a5f;font-size:15px;line-height:1.8;"><p style="margin:0 0 10px;">从固定上下文向量，到按需读取的注意力机制</p><p style="margin:0;">适合读者：有深度学习或大模型基础的技术同学</p></blockquote>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">先看一个翻译场景。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">中文句子：我喜欢在周末读关于深度学习的论文。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">模型生成英文 papers 时，最该关注的是“论文”；生成 weekends 时，最该关注的是“周末”。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">但早期 Seq2Seq 模型做不到这种“按需回看”。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">它会把整句压缩成一个固定向量，Decoder 每一步都只能看同一个向量。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">注意力机制，就是为了打破这个瓶颈。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">这个系列共六篇，从直觉、公式、架构一路讲到 KV Cache、FlashAttention 和工程避坑。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">第一篇先讲清楚：为什么需要注意力，以及 Q、K、V 到底是什么。</p>
+<h2 style="margin:40px 0 16px;padding-left:12px;border-left:5px solid #2563eb;font-size:20px;line-height:1.5;font-weight:700;color:#0f172a;">01 | RNN 的四道坎</h2>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">在 Transformer 出现之前，序列建模主要靠 RNN，后来有 LSTM 和 GRU。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">它们的基本计算是：</p>
+<section style="margin:22px 0;padding:16px 18px;border-radius:8px;background-color:#272822;color:#f8f8f2;font-size:12px;line-height:1.7;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;white-space:pre-wrap;word-break:break-word;">h_t = f(h_{t-1}, x_t)</section>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">每一步都要等上一步的隐藏状态算完，才能算当前步。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">这带来四个结构性问题。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">第一，长距离依赖难建模。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">信息从第 1 个 token 传到第 L 个 token，要经过 L-1 次循环更新。LSTM 的门控能缓解梯度消失，但远距离信息仍然容易衰减。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">第二，顺序计算难并行。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">计算 h_t 必须等 h_{t-1}。序列越长，GPU 越难吃满并行度。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">第三，信息被压进固定长度向量。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">不管输入 10 个词还是 1000 个词，标准 Seq2Seq 的 Encoder 最后只给 Decoder 一个上下文向量 c。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">第四，长序列训练和推理效率低。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">串行链条长，反向传播和状态维护都不便宜。双向 RNN、分层 RNN 能缓解，但没有改变顺序依赖的本质。</p>
+<h2 style="margin:40px 0 16px;padding-left:12px;border-left:5px solid #2563eb;font-size:20px;line-height:1.5;font-weight:700;color:#0f172a;">02 | Seq2Seq 的信息瓶颈</h2>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">Seq2Seq 通常由 Encoder 和 Decoder 组成，常用于翻译、摘要和问答。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">Encoder 读入源序列，产出隐藏状态，再汇总成一个上下文向量：</p>
+<section style="margin:22px 0;padding:16px 18px;border-radius:8px;background-color:#272822;color:#f8f8f2;font-size:12px;line-height:1.7;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;white-space:pre-wrap;word-break:break-word;">c = Encoder(x_1, ..., x_L)<br>s_t = f(s_{t-1}, y_{t-1}, c)</section>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">问题在于：Decoder 生成每一个目标词时，拿到的都是同一个 c。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">句子一长，c 不可能无损保存每个源词的信息。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">生成“论文”时，它本应重点看“论文”；生成“周末”时，本应重点看“周末”。但在固定向量方案里，这些信息全挤在一起。</p>
+<figure style="margin:24px 0;text-align:center;"><img src="images/fig01.png" alt="Seq2Seq 把整句信息压进一个固定向量" style="width:100%;max-width:100%;border-radius:8px;display:block;margin:0 auto;"></figure>
+<p style="margin:22px 0;font-size:14px;line-height:1.8;color:#64748b;text-align:center;">图 1：Encoder 输出一个固定向量 c，Decoder 每一步都只能看它。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">这就是 Seq2Seq 的信息瓶颈：Encoder 有分步表示，Decoder 却只能通过一个固定向量间接访问。</p>
+<h2 style="margin:40px 0 16px;padding-left:12px;border-left:5px solid #2563eb;font-size:20px;line-height:1.5;font-weight:700;color:#0f172a;">03 | 注意力的核心：按需读取</h2>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">注意力的做法很直接：Decoder 每一步生成时，先回头看 Encoder 的所有隐藏状态，再决定读哪些。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">计算分为三步：</p>
+<section style="margin:22px 0;padding:16px 18px;border-radius:8px;background-color:#272822;color:#f8f8f2;font-size:12px;line-height:1.7;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;white-space:pre-wrap;word-break:break-word;">e_ij = score(s_{i-1}, h_j)<br>alpha_ij = softmax_j(e_ij)<br>c_i = sum_j alpha_ij * h_j</section>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">其中：</p>
+<ul style="margin:0 0 18px;padding-left:24px;color:#374151;"><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">e_ij 是当前解码状态 s_{i-1} 和源位置 h_j 的匹配分数；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">alpha_ij 是归一化后的注意力权重；</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">c_i 是当前步专属的上下文向量。</li></ul>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">这样，每一步都有不同的 c_i，模型可以动态地把注意力放到不同源位置。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">注意力的本质不是“平均看所有词”，而是：根据当前查询动态计算相关性权重，再按权重聚合信息。</p>
+<h2 style="margin:40px 0 16px;padding-left:12px;border-left:5px solid #2563eb;font-size:20px;line-height:1.5;font-weight:700;color:#0f172a;">04 | 从查字典理解 Q、K、V</h2>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">理解注意力最直观的类比，是查字典或查图书馆目录。</p>
+<div style="margin:22px 0;overflow-x:auto;"><table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;line-height:1.65;color:#374151;"><thead><tr><th style="padding:8px 10px;border:1px solid #e5e7eb;background:#f1f5f9;color:#111827;font-weight:600;text-align:left;word-break:break-word;width:29%;">角色</th><th style="padding:8px 10px;border:1px solid #e5e7eb;background:#f1f5f9;color:#111827;font-weight:600;text-align:left;word-break:break-word;width:33%;">类比</th><th style="padding:8px 10px;border:1px solid #e5e7eb;background:#f1f5f9;color:#111827;font-weight:600;text-align:left;word-break:break-word;width:38%;">作用</th></tr></thead><tbody><tr><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">Query</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">你想查什么</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">当前查询向量</td></tr><tr><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;background:#fafafa;">Key</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;background:#fafafa;">书本的标签或目录</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;background:#fafafa;">每个候选的匹配索引</td></tr><tr><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">Value</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">书里的正文</td><td style="padding:8px 10px;border:1px solid #e5e7eb;vertical-align:top;word-break:break-word;">真正被取出的内容</td></tr></tbody></table></div>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">你用 Query 和每本书的 Key 比较，匹配度高的书获得更高权重，最后把所有书的内容按权重汇总。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">在模型里，Q、K、V 都是输入 X 的线性投影：</p>
+<section style="margin:22px 0;padding:16px 18px;border-radius:8px;background-color:#272822;color:#f8f8f2;font-size:12px;line-height:1.7;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;white-space:pre-wrap;word-break:break-word;">Q = X W_Q<br>K = X W_K<br>V = X W_V</section>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">为什么不直接用原始 token 向量互相点积？</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">因为“我是什么”“我想查什么”“我能提供什么”是三种不同角色。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">Q、K、V 用三套不同投影，模型就能在不同表示空间里学习“怎么匹配”和“取什么内容”。同一个 token 在不同上下文里，作为 Query 和作为 Key 时可以有不同表示。</p>
+<figure style="margin:24px 0;text-align:center;"><img src="images/fig02.png" alt="Query 与 Key 匹配，再按权重读取 Value" style="width:100%;max-width:100%;border-radius:8px;display:block;margin:0 auto;"></figure>
+<p style="margin:22px 0;font-size:14px;line-height:1.8;color:#64748b;text-align:center;">图 2：一次注意力计算：打分、softmax、加权求和。</p>
+<h2 style="margin:40px 0 16px;padding-left:12px;border-left:5px solid #2563eb;font-size:20px;line-height:1.5;font-weight:700;color:#0f172a;">05 | 一个三 token 的小例子</h2>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">假设序列里只有 A、B、C 三个 token，当前 Query 是 A。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">打分后得到三个 logits：</p>
+<section style="margin:22px 0;padding:16px 18px;border-radius:8px;background-color:#272822;color:#f8f8f2;font-size:12px;line-height:1.7;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;white-space:pre-wrap;word-break:break-word;">e_A = [1.6, 0.4, -0.8]</section>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">做 softmax：</p>
+<section style="margin:22px 0;padding:16px 18px;border-radius:8px;background-color:#272822;color:#f8f8f2;font-size:12px;line-height:1.7;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;white-space:pre-wrap;word-break:break-word;">exp:     [4.953, 1.492, 0.449]<br>sum:     6.894<br>weights: [0.718, 0.216, 0.065]</section>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">这表示 A 对自身关注 71.8%，对 B 关注 21.6%，对 C 关注 6.5%。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">假设三个 Value 是：</p>
+<section style="margin:22px 0;padding:16px 18px;border-radius:8px;background-color:#272822;color:#f8f8f2;font-size:12px;line-height:1.7;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;white-space:pre-wrap;word-break:break-word;">v_A = [1, 0]<br>v_B = [0, 1]<br>v_C = [1, 1]</section>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">加权求和：</p>
+<section style="margin:22px 0;padding:16px 18px;border-radius:8px;background-color:#272822;color:#f8f8f2;font-size:12px;line-height:1.7;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;white-space:pre-wrap;word-break:break-word;">o_A = 0.718 * [1, 0]<br>    + 0.216 * [0, 1]<br>    + 0.065 * [1, 1]<br>    = [0.783, 0.281]</section>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">输出不是简单平均，而是根据当前 Query 与各个 Key 的匹配程度，有选择地聚合 Value。</p>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">Query 变了，权重就会重新分配，输出也会变。这就是内容寻址。</p>
+<h2 style="margin:40px 0 16px;padding-left:12px;border-left:5px solid #2563eb;font-size:20px;line-height:1.5;font-weight:700;color:#0f172a;">06 | 本篇小结</h2>
+<ul style="margin:0 0 18px;padding-left:24px;color:#374151;"><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">RNN 的串行计算和固定向量瓶颈，限制了长序列建模。</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">注意力让 Decoder 每一步动态回看源序列，按相关性加权读取信息。</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">Q 是查询，K 是被匹配的索引，V 是真正取出的内容。</li><li style="margin:0 0 9px;line-height:1.8;font-size:16px;">Q、K、V 是不同的线性投影，让模型能在不同表示空间里完成匹配和读取。</li></ul>
+<p style="margin:0 0 18px;font-size:16px;line-height:1.85;color:#374151;text-align:justify;">下一篇，我们进入 Transformer 的核心：Scaled Dot-Product Attention、Self-Attention 和 Mask。</p>
+<p style="margin:22px 0;font-size:14px;line-height:1.8;color:#64748b;text-align:center;">下一篇：注意力机制详解（二）·从 Seq2Seq Attention 到 Self-Attention</p>
+<h2 style="margin:40px 0 16px;padding-left:12px;border-left:5px solid #2563eb;font-size:20px;line-height:1.5;font-weight:700;color:#0f172a;">参考文献</h2>
+<ol start="1" style="margin:0 0 18px;padding-left:24px;color:#374151;"><li style="margin:0 0 10px;line-height:1.75;font-size:14px;color:#475569;text-align:left;">Elman, J. L. Finding Structure in Time. Cognitive Science, 14(2), 1990.</li><li style="margin:0 0 10px;line-height:1.75;font-size:14px;color:#475569;text-align:left;">Hochreiter, S., &amp; Schmidhuber, J. Long Short-Term Memory. Neural Computation, 9(8), 1997.</li><li style="margin:0 0 10px;line-height:1.75;font-size:14px;color:#475569;text-align:left;">Cho, K., et al. Learning Phrase Representations using RNN Encoder-Decoder for Statistical Machine Translation. EMNLP 2014. arXiv:1406.1078.</li><li style="margin:0 0 10px;line-height:1.75;font-size:14px;color:#475569;text-align:left;">Sutskever, I., et al. Sequence to Sequence Learning with Neural Networks. NeurIPS 2014. arXiv:1409.3215.</li><li style="margin:0 0 10px;line-height:1.75;font-size:14px;color:#475569;text-align:left;">Bahdanau, D., Cho, K., &amp; Bengio, Y. Neural Machine Translation by Jointly Learning to Align and Translate. ICLR 2015. arXiv:1409.0473.</li><li style="margin:0 0 10px;line-height:1.75;font-size:14px;color:#475569;text-align:left;">Luong, M.-T., et al. Effective Approaches to Attention-based Neural Machine Translation. EMNLP 2015. arXiv:1508.04025.</li><li style="margin:0 0 10px;line-height:1.75;font-size:14px;color:#475569;text-align:left;">Vaswani, A., et al. Attention Is All You Need. NeurIPS 2017. arXiv:1706.03762.</li></ol>
+</section>
+</body>
+</html>

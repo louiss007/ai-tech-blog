@@ -622,17 +622,17 @@ OLMoE 的位置可以这样放：
 
 ## 参考文献
 
-1. Shazeer, N., et al. Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer. ICLR 2017. arXiv:1701.06538.
-2. Lepikhin, D., et al. GShard: Scaling Giant Models with Conditional Computation and Automatic Sharding. ICLR 2021. arXiv:2006.16668.
-3. Fedus, W., Zoph, B., Shazeer, N. Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity. JMLR 2022. arXiv:2101.03961.
-4. Du, N., et al. GLaM: Efficient Scaling of Language Models with Mixture-of-Experts. ICML 2022. arXiv:2112.06905.
-5. Zhou, Y., et al. Mixture-of-Experts with Expert Choice Routing. NeurIPS 2022. arXiv:2202.09368.
-6. Zoph, B., et al. ST-MoE: Designing Stable and Transferable Sparse Expert Models. arXiv:2202.08906, 2022.
-7. Dai, D., et al. DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models. ACL 2024. arXiv:2401.06066.
-8. DeepSeek-AI. DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model. arXiv:2405.04434, 2024.
-9. Komatsuzaki, A., et al. Sparse Upcycling: Training Mixture-of-Experts from Dense Checkpoints. ICLR 2023. arXiv:2212.05055.
-10. Krajewski, J., et al. Scaling Laws for Fine-Grained Mixture of Experts. ICML 2024. arXiv:2402.07871.
-11. Muennighoff, N., et al. OLMoE: Open Mixture-of-Experts Language Models. ICLR 2025. arXiv:2409.02060.
+1. Muennighoff, N., et al. OLMoE: Open Mixture-of-Experts Language Models. ICLR 2025. arXiv:2409.02060.
+2. Shazeer, N., et al. Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer. ICLR 2017. arXiv:1701.06538.
+3. Lepikhin, D., et al. GShard: Scaling Giant Models with Conditional Computation and Automatic Sharding. ICLR 2021. arXiv:2006.16668.
+4. Fedus, W., Zoph, B., Shazeer, N. Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity. JMLR 2022. arXiv:2101.03961.
+5. Du, N., et al. GLaM: Efficient Scaling of Language Models with Mixture-of-Experts. ICML 2022. arXiv:2112.06905.
+6. Zhou, Y., et al. Mixture-of-Experts with Expert Choice Routing. NeurIPS 2022. arXiv:2202.09368.
+7. Zoph, B., et al. ST-MoE: Designing Stable and Transferable Sparse Expert Models. arXiv:2202.08906, 2022.
+8. Dai, D., et al. DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models. ACL 2024. arXiv:2401.06066.
+9. DeepSeek-AI. DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model. arXiv:2405.04434, 2024.
+10. Komatsuzaki, A., et al. Sparse Upcycling: Training Mixture-of-Experts from Dense Checkpoints. ICLR 2023. arXiv:2212.05055.
+11. Krajewski, J., et al. Scaling Laws for Fine-Grained Mixture of Experts. ICML 2024. arXiv:2402.07871.
 12. Groeneveld, D., et al. OLMo: Accelerating the Science of Language Models. ACL 2024. arXiv:2402.00838.
 13. Li, J., et al. DataComp-LM: In Search of the Next Generation of Training Sets for Language Models. NeurIPS 2024. arXiv:2406.11794.
 14. Soldaini, L., et al. Dolma: An Open Corpus of Three Trillion Tokens for Language Model Pretraining Research. arXiv:2402.00159, 2024.

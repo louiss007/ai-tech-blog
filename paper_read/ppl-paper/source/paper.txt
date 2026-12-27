@@ -1,0 +1,916 @@
+Preference-Based Policy Learning
+Riad Akrour, Marc Schoenauer, Michèle Sebag
+
+To cite this version:
+Riad Akrour, Marc Schoenauer, Michèle Sebag. Preference-Based Policy Learning. European Conference
+on Machine Learning and Principles and Practice of Knowledge Discovery in Databases, Sep 2011, Athènes,
+Greece. pp.12-27. ⟨inria-00625001⟩
+
+HAL Id: inria-00625001
+https://inria.hal.science/inria-00625001v1
+Submitted on 20 Sep 2011
+
+HAL is a multi-disciplinary open access archive
+for the deposit and dissemination of scientific research documents, whether they are published or not.
+The documents may come from teaching and research
+institutions in France or abroad, or from public or private research centers.
+
+L’archive ouverte pluridisciplinaire HAL, est destinée au dépôt et à la diffusion de documents scientifiques de niveau recherche, publiés ou non, émanant
+des établissements d’enseignement et de recherche
+français ou étrangers, des laboratoires publics ou
+privés.
+
+HAL Authorization
+
+Preference-based Policy Learning
+Riad Akrour, Marc Schoenauer, and Michele Sebag
+TAO
+CNRS − INRIA − Université Paris-Sud
+FirstName.Name@inria.fr
+
+Abstract. Many machine learning approaches in robotics, based on reinforcement learning, inverse optimal control or direct policy learning,
+critically rely on robot simulators. This paper investigates a simulatorfree direct policy learning, called Preference-based Policy Learning (PPL).
+PPL iterates a four-step process: the robot demonstrates a candidate policy; the expert ranks this policy comparatively to other ones according
+to her preferences; these preferences are used to learn a policy return
+estimate; the robot uses the policy return estimate to build new candidate policies, and the process is iterated until the desired behavior is
+obtained. PPL requires a good representation of the policy search space
+be available, enabling one to learn accurate policy return estimates and
+limiting the human ranking effort needed to yield a good policy. Furthermore, this representation cannot use informed features (e.g., how far the
+robot is from any target) due to the simulator-free setting. As a second
+contribution, this paper proposes a representation based on the agnostic
+exploitation of the robotic log.
+The convergence of PPL is analytically studied and its experimental
+validation on two problems, involving a single robot in a maze and two
+interacting robots, is presented.
+
+1
+
+Introduction
+
+Many machine learning approaches in robotics, ranging from direct policy learning [3] and learning by imitation [7] to reinforcement learning [20] and inverse
+optimal control [1, 14], rely on the use of simulators used as full motion and
+world model of the robot. Naturally, the actual performance of the learned policies depends on the accuracy and calibration of the simulator (see [22]).
+The question investigated in this paper is whether robotic policy learning
+can be achieved in a simulator-free setting, while keeping the human labor and
+computational costs within reasonable limits. This question is motivated by machine learning application to swarm robotics [24, 29, 18]. Swarm robotics aims
+at robust and reliable robotic systems through the interaction of a large number
+of small-scale, possibly unreliable, robot entities. Within this framework, the use
+of simulators suffers from two limitations. Firstly, the simulation cost increases
+more than linearly with the size of the swarm. Secondly, robot entities might differ among themselves due to manufacturing tolerance, entailing a large variance
+
+among the results of physical experiments and severely limiting the accuracy of
+simulated experiments.
+The presented approach, inspired from both energy-based learning [21] and
+learning-to-rank [12, 4], is called Preference-based policy learning (PPL). PPL
+proceeds by iterating a 4-step process:
+• In the demonstration phase, the robot demonstrates a candidate policy.
+• In the teaching or feedback phase, the expert ranks this policy compared to
+archived policies, based on her agenda and prior knowledge.
+• In the learning phase, a policy return estimate (energy criterion) is learned
+based on the expert ranking, using an embedded learning-to-rank algorithm. A
+key issue concerns the choice of the policy representation space (see below).
+• In the self-training phase, new policies are generated, using an adaptive tradeoff between the policy return estimate and the policy diversity w.r.t. the archive.
+A candidate policy is selected to be demonstrated and the process is iterated.
+PPL initialization proceeds by demonstrating two policies, which are ordered by
+the expert.
+A first contribution of the PPL approach compared to inverse reinforcement
+learning [1, 14] is that it does not require the expert to know how to solve the task
+and to demonstrate a perfect behavior (see also [27]); the expert is only required
+to know whether some behavior is more able to reach the goal than some other
+one. Compared to learning by demonstration [7], the demonstrated trajectories
+are feasible by construction (whereas the teacher and the robot usually have
+different degrees of freedom). Compared to policy gradient approaches [20], the
+continued interaction with the expert offers some means to detect and avoid the
+convergence to local optima, through the expert’s feedback.
+In counterpart, PPL faces one main challenge. The human ranking effort
+needed to yield a competent policy must be limited; the sample complexity
+must be of the order of a few dozen to a couple hundred. Therefore the policy
+return estimate must enable fast progress in the policy space, which requires
+the policy representation space to be carefully designed (a general concern, as
+noted by [1]). On the other hand, the simulator-free setting precludes the use of
+any informed features such as the robot distance to obstacles or other robots.
+The second contribution of the paper is an original representation of the policy space referred to as behavioral representation (BvR), built as follows. Each
+policy demonstration generates a robotic log, reporting the sensor and actuator
+values observed at each time step. The robotic logs are incrementally processed
+using ǫ-clustering [11]; each cluster is viewed as a sensori-motor state (sms).
+A demonstration can thus be represented by a histogram, associating to each
+sensori-motor state the fraction of time spent in this sms. The BvR representation complies with a resource-constrained framework and it is agnostic w.r.t.
+the policy return and the environment. Although the number of states exponentially increases with the clustering precision ǫ and the intrinsic dimension of the
+sensori-motor space, it can however be controlled to some extent as ǫ is set by
+the expert. BvR refinement is a perspective for further research (section 5).
+
+PPL is analytically studied on the artificial RiverSwim problem [25] and a
+convergence proof is given. PPL is also experimentally validated on two problems relevant to swarm robotics. The first one concerns the reaching of a target
+location in a maze. The difficulty is due to perceptual aliasing (non-Markovian
+environment) as different locations are perceived to be similar due to the limited infra-red sensors of the robot. The second problem involves two interacting
+robots. The task is to yield a synchronized behavior of the two robots, controlled
+with the same policy. The difficulty is again due to the fact that sensors hardly
+enable a robot to discriminate between its relative and an obstacle.
+The paper is organized as follows. Section 2 discusses related work with
+regards to resource-constrained robotics. Section 3 gives an overview of the PPL
+approach and presents a convergence study. Section 4 describes the experimental
+setting and reports on the results of the approach. The paper concludes with
+some perspectives for further research.
+
+2
+
+Related Work
+
+Policy learning is most generally tackled as an optimization problem. The main
+issues regard the search space (policy or state/action value function), the definition of the objective, and the exploration of the search space, aimed at optimizing
+the objective function. The infinite horizon case is considered throughout this
+section for notational convenience.
+Among the most studied approaches is reinforcement learning (RL) [26],
+for its guarantees of global optimality. The background notations involve a state
+space S, an action space A, a reward function r defined on the state space
+r : S 7→ IR, and a transition function p(s, a, s′ ), expressing the probability of
+arriving in state s′ on making action a in state s under the Markov property. A
+policy π : (S, A) 7→ IR maps each state in S on some action in A with a given
+probability. The policy return is defined as the expectation of cumulative reward
+gathered along time, conditionally to the initial state s0 . Denoting ah ∼ π(sh , a)
+the action selected by π in state sh , sh+1 ∼ p(sh , ah , s) the state of the robot
+at step h + 1 conditionally to being in state sh and selecting action ah at step
+h, and rh+1 the reward collected in sh+1 , then the policy return is
+"∞
+#
+X
+h
+J(π; s0 ) = IEπ,s0
+γ rh
+h=0
+
+where γ < 1 is a discount factor enforcing the boundedness of the return, and
+favoring the reaping of rewards as early as possibly in the robot lifetime. The
+so-called Q-value function Qπ (s, a) estimates the expectation of the cumulative
+reward gathered by policy π after selecting action a in state s. As estimation
+errors cumulate along time, the RL scalability is limited with respect to the
+size of the state and action spaces. Moreover in order to enforce the Markov
+property, the description of state s must provide any information about the
+robot past trajectory relevant to its further decisions − thereby increasing the
+size of the state space.
+
+As RL suffers from both the scalability issue and the difficulty of defining
+a priori a reward function conducive to the task at hand [19], a way to “seed”
+the search with a good solution was sought, referred to as inverse optimal
+control. One possibility, pioneered by [3] under the name of behavioral cloning
+and further developed by [7] under the name of programming by demonstration
+relies on the exploitation of the expert’s traces. These traces can be used to turn
+policy learning into a supervised learning problem [7]. Another possibility is to
+use the expert’s traces to learn a reward function, along the so-called inverse
+reinforcement learning approach [19]. The sought reward function should admit
+the expert policy π ∗ (as evidenced from his traces) as solution, and further enforce some return margin between the actual expert actions and other actions
+in the same state, in order to avoid indeterminacy [1] (since a constant reward
+function would have any policy as an optimal solution). The search space is carefully designed in both cases. In the former approach, an “imitation metric” is
+used to account for the differences between the expert and robot motor spaces.
+In the latter one, a few informed features (e.g. the average speed of the vehicle, the number of times the car deviates from the road) are used together with
+their desired sign (the speed should be maximized, the number of deviations
+should be minimized) and the policy return is sought as a weighted sum of the
+feature expectations. A min-max relaxation thereof is proposed by [27], maximizing the minimum policy return over all weight vectors. Yet another approach,
+inverse optimal heuristic control [14] proposes a hybrid approach between behavioral cloning and inverse optimal control, addressing the low-dimensionality
+restrictions on optimal inverse control. Formally, an energy-based action selection model is proposed using a Gibbs model which combines the reward function
+(as in inverse optimal control) and a logistic regression function (learned using
+behavioral cloning from the available trajectories).
+The main limitation of inverse optimal control lies in the way it is seeded: the
+expert’s traces can hardly be considered to be optimal in the general case, even
+more so if the expert and the robot live in different sensori-motor spaces. While
+[27] gets rid of the expert’s influence, its minmax approach yields very conservative policies, as the relative importance of the features is unknown.
+A main third approach aims at direct policy learning, using policy gradient
+methods [20] or global optimization methods [28]. Direct policy learning most
+usually assumes a parametric policy space Θ; policy learning aims at finding the
+optimal θ∗ parameter in the sense of a policy return function J:
+Find θ∗ = arg max {J(θ), θ ∈ Θ}
+Depending on J, three cases are distinguished. The first case is when J is analytically known on a continuous policy space Θ ⊂ IRD . It then comes naturally
+to use a gradient-based optimization approach, gradually moving the current
+policy θt along the gradient ∇J [20] (θt+1 = θt + αt ∇θ J(θt )). The main issues
+concern the adjustment of αt , the possible use of the inverse Hessian, and the
+rate of convergence toward a (local) optimum. A second case is when J is only
+known as a computable function, e.g. when learning a Tetris policy [28]. In such
+
+cases, a wide scope optimization method such as Cross-Entropy Method [8] or
+population-based stochastic optimization [23] must be used. In the third case,
+e.g. [7, 14], J is to be learned from the available evidence.
+This brief and by no means exhaustive review of related work suggests that
+the search for an optimal policy relies on three main components. The first one
+clearly is the expert’s support, usually provided through a reward function directly defined on the state space, or inferred from the expert’s demonstrations.
+The second one is a simulator or forward model, enabling the robot to infer the
+reward function in the IOC case, and more generally to consider the future consequences of its exploratory actions; the lack of any planning component seemingly
+is the main cause for the limitations of behavioral cloning, forcluding the generalization of the provided demonstrations. The third one is a low-dimensionality
+representation of the state or policy search spaces.
+With regards to swarm robotics however, a good quality simulator or forward
+model is unlikely to be available anytime soon, for the reasons discussed in the
+introduction. The expert’s support is also bound to be limited, for she can hardly
+impersonate the swarm robot on the one hand, and because the desired behavior
+is usually unknown on the other hand1 . The proposed approach will thus be
+based on a less demanding interaction between the policy learning process and
+the expert, only assuming that the former can demonstrate policies and that the
+latter can emit preferences, telling a more appropriate behavior from a lesser
+one.
+
+3
+
+Preference-based Policy Learning
+
+Only deterministic parameterized policies with finite time horizon H will be
+considered in this section, where H is the number of time steps each candidate
+policy is demonstrated.
+3.1
+
+PPL Overview and Notations
+
+Policy πθ , defined from its parameter θ ∈ Θ ⊆ IRD , stands for a deterministic
+mapping from the state space S onto the action space A. A behavioral representation is defined from the demonstrations (section 3.2) and used to learn the
+policy return estimate. PPL proceeds by maintaining a policy and constraint
+archive, respectively denoted Π t and C t along a four-step process. At step t,
+• A new policy πt is demonstrated by the robot and added to the archive
+(Π t = Π t−1 ∪ {πt });
+• πt is ranked by the expert w.r.t. the other policies in Π t , and the set Ct is
+accordingly updated from Ct−1 ;
+• The policy return estimate Jt is built from all constraints in C t (section 3.3);
+1
+
+Swarm policy learning can be viewed as an inverse problem; one is left with the
+problem of e.g. designing the ant behavior in such a way that the ant colony achieves
+a given task.
+
+• New policies are generated; candidate policy πt+1 is selected using an adaptive trade-off between Jt and an empirical diversity term (section 3.4), and the
+process is iterated.
+PPL is initialized from two policies with specific properties (section 3.5), which
+are ordered by the expert; the policy and constraint archives are initialized accordingly. After detailing all PPL components, an analytical convergence study
+of PPL is presented in section 3.6.
+3.2
+
+The Behavioral Representation
+
+In many parametric settings, e.g. when policy π is characterized as the weight
+vector θ ∈ Θ of a neural net with fixed architecture, the Euclidean metric on Θ is
+poorly informative of the policy behavior. As the sought policy return estimate
+is meant to assess policy behavior, it thus appears inappropriate to learn Jt as
+a mapping on Θ. The proposed behavioral representation (BvR) fits the robot
+bounded memory and computational resources by mapping each policy onto a
+real valued vector (µ : π 7→ µπ ∈ IRd ) as follows. A robot equipped with a
+policy π can be thought of as a data stream generator; the sensori-motor data
+stream SMS(π) consists of the robot sensor and actuator values recorded at each
+time step. It thus comes naturally to describe policy π through compressing
+SMS(π), using an embedded online clustering algorithm. Let SMS(π) be given
+as {x1 , . . . xH } with xh ∈ IRb , where b is the number of sensors and actuators
+of the robot and xh denotes the concatenation of the sensory and motor data
+of the robot at time step h. An ǫ-clustering algorithm (ǫ > 0) [11] is used to
+incrementally define a set S of sensori-motor states si from all SMS(π) data
+streams. For each considered policy π, in each time step, xh is compared to all
+elements of S, and it is added to S if min {||xh − si ||∞ , si ∈ S} > ǫ. Let nt
+denote the number of states at time t. BvR is defined as follows:
+Given SMS(π) = {x1 , . . . xH } and S = {s1 , . . . snt }
+µ : π 7→ µπ ∈ [0, 1]nt
+µπ [i] = |{xh s.t. ||xHh −si ||∞ <ǫ}|
+BvR thus differs from the feature counts used in [1, 14] as features are learned
+from policy trajectories as opposed to being defined from prior knowledge. Compared to the discriminant policy representation built from the set of policy
+demonstrations [17], the main two differences are that BvR is independent of
+the policy return estimate, and that it is built online as new policies explore new
+regions of the sensori-motor space. As the number of states nt and thus BvR dimension increases along time, BvR consistency follows from the fact µπ ∈ [0, 1]nt
+is naturally mapped onto (µπ , 0) in [0, 1]nt +1 (the i-th coordinate of µπ is 0 if si
+was not discovered at the time π was demonstrated).
+The price to pay for the representation consistency is that the number of
+states exponentially increases with precision parameter ǫ; on the other hand, it
+′
+increases like ǫb where b′ is the intrinsic dimension of the sensori-motor data.
+A second limitation of BvR is to be subject to the initialization noise, meant
+as the initial location of the robot when the policy is launched. The impact of
+
+the initial conditions however can be mitigated by discarding the states visited
+during the burn-in period of the policy.
+3.3
+
+Policy Return Estimate Learning
+
+For the sake of notational simplicity, µi will be used instead of µπi when no
+confusion is to fear. Let the policy archive Π t be given as {µ1 , . . . µt } at step t,
+assuming with no loss of generality that µi s are ordered after the expert preferordering constraints
+ences. Constraint archive C t thus includes the set of t(t−1)
+2
+µi ≻ µj for i > j.
+Using a standard constrained convex optimization formulation [4, 13], the
+policy return estimate Jt is sought as a linear mapping Jt (µ) = hwt , µi with
+wt ∈ IRnt solution of (P ):
+
+Pt
+Minimize 12 ||w||2 + C i,j=1,i>j ξi,j
+(P )
+subject to (hw, µi i − hw, µj i ≥ 1 − ξi,j ) and (ξi,j ≥ 0) for all i > j
+The policy return estimate Jt features some good properties. Firstly, it is
+consistent despite the fact that the dimension nt of the state space might increase
+with t; after the same arguments as above, the wt coordinate related to a state
+which has not yet been discovered is set to 0. By construction, it is independent
+on the policy parameterization and can be transferred among different policy
+spaces; likewise, it does not involve any information but the information available
+to the robot itself; therefore it can be computed on-board and provides the robot
+with a self-assessment.
+Finally, although Jt is defined at the global policy level, wt provides some
+valuation of the sensori-motor states. If a high positive weight wt [i] is associated
+to the i-th sensori-motor state si , this state is considered to significantly and
+positively contribute to the quality of a policy, comparatively to the policies
+considered so far. Learning Jt thus significantly differs from learning the optimal
+RL value function V ∗ . By definition, V ∗ (si ) estimates the maximum expected
+cumulative reward ahead of state si , which can only increase as better policies are
+discovered. In contrast, wt [i] reflects the fact that visiting state si is conducive
+to discovering better policies, comparatively to policies viewed so far by the
+expert. In particular, wt [i] can increase or decrease along t; some states might
+be considered as highly beneficial in the early stages of the robot training, and
+discarded later on.
+3.4
+
+New Policy Generation
+
+The policy generation step can be thought of in terms of self-training. The
+generation of new policies relies on black-box optimization; expected-global improvement methods [6] and gradient methods [20] are not applicable since the
+policy return estimate is not defined on the parametric representation space Θ.
+New policies are thus generated using a stochastic optimization method, more
+precisely a (1 + λ)-ES algorithm [2]. Formally, a Gaussian distribution N (θc , Σ)
+
+on Θ is maintained, updating the center θc of the distribution and the covariance
+matrix Σ after the parameter θ of the current best policy. For ng iterations, λ
+policies π are drawn after N (θc , Σ), they are executed in order to compute their
+behavioral description µπ , and the best one after an optimisation criterion F
+(see below) is used to update N (θc , Σ). After ng iterations of the policy generation step, the best policy after F denoted πt+1 is selected and demonstrated to
+the expert, and the whole PPL process is iterated.
+The criterion F used to select the best policy out of the current λ policies is
+meant to enforce some trade-off between the exploration of the policy space and
+the exploitation of the current policy return estimate Jt (note that the discovery
+of new sensori-motor states is worthless after Jt since their weight after wt is 0).
+Taking inspiration from [2], F is defined as the sum of the policy return estimate
+Jt and a weighted exploration term Et , measuring the diversity ∆ of the policy
+w.r.t the policy archive Π t :
+Maximize F(µ) = Jt (µ) + αt Et (µ) αt > 0
+with Et (µ) = min {∆(µ, µu ), µu ∈ Π t }
+
+c.αt−1 if πt ≻ πt−1 c > 1
+αt =
+1
+α
+otherwise
+c1/p t−1
+
+Parameter αt controls the exploration vs exploitation tradeoff, accounting
+for the fact that both the policy distribution and the objective function Jt are
+non stationary. Accordingly, αt is increased or decreased by comparing the empirical success rate (whether πt improves on all policies in the archive) with the
+expected success rate of a reference function (usually the sphere function [2]).
+When the empirical success rate is above (respectively below) the reference one,
+αt is increased (resp. decreased). Parameter p, empirically adjusted, is used to
+guarantee that p failures cancel out one success and bring αt back to its original
+value.
+The diversity function ∆(µ, µ′ ) is defined as follows. Let a, b, c respectively
+denote the number of states visited by µ only, by µ′ only, and by both µ and
+a+b−c
+√
+; it computes and normalizes the symmetric
+µ′ . Then ∆(µ, µ′ ) is set to √a+c
+b+c
+difference minus the intersection of the two sets of states visited by µ and µ′ .
+3.5
+
+Initialization
+
+The PPL initialization is challenging for policy behaviors corresponding to uniformly drawn θ usually are quite uninteresting and therefore hard to rank. The
+first two policies are thus generated as follows. Given a set P0 of randomly generated policies,
+Pπd1 is selected as the policy in P0 with maximal information quantity
+(J0 (µ) = − i=1 µ[i] log µ[i]). Policy π2 is the one in P0 with maximum diversity
+w.r.t. π1 (π2 = argmax {∆(µ, π1 ), µ ∈ P0 }). The rationale for this initialization
+is that π1 should experiment as many distinct sensorimotor states as possible;
+and π2 should experiment as many sensorimotor states different from that of
+π1 as possible, to facilitate the expert ordering and yield an informative policy
+return estimate J2 . Admittedly, the use of the information quantity and more
+
+generally BvR only make sense if the robot faces a sufficiently rich environment.
+In an empty environment, i.e. when there is nothing to see, the robot can only
+visit a single sensori-motor state.
+3.6
+
+Convergence study
+
+PPL convergence is analytically studied and proved for the artificial RiverSwim
+problem [25]. This problem involves N states and two actions, going left or
+right; starting from the leftmost state, the goal is to reach the rightmost state
+(Fig. 1). While the policy parametric representation space is {left, right}N , the
+
+1
+
+Initial
+
+state
+
+2
+
+3
+
+..
+
+N
+
+Target
+
+(a) State and Action Space
+
+state
+
+Policy
+
+1
+right
+
+2
+right
+
+3
+right
+
+right
+
+i
+left
+
+...
+
+N
+...
+
+Behavior
+
+1
+
+1
+
+1
+
+di
+
+ci
+
+0
+
+0
+
+Target
+state
+
+(b) Parametric and Behavioral representation
+
+Fig. 1. The RiverSwim problem. The parametric representation of a policy π specifies
+the action (go left or right) selected in each state. The behavioral representation µπ
+is (1, ...1, 0, ..0), with the rightmost 1 at position ℓ(π), defined as the leftmost state
+associated to the left move.
+
+policy π behavior is entirely characterized from the leftmost state i where it
+goes left, denoted ℓ(π). In the following, we only consider the boolean BvR,
+with µπ = {1, 1, .., 1, 0, ..0} and ℓ(π) the index of the rightmost 1. For notational
+simplicity, let µπ and µπ′ be noted µ and µ′ in the following. By definition, the
+expert prefers the one out of µ and µ′ which goes farther on the right (µ ≻ µ′
+iff ℓ(µ) > ℓ(µ′ )).
+In the RiverSwim setting, problem (P) can be solved analytically (section
+3.3). Let archive Π t be given as {µ1 . . . µt } and assume wlog that µi s are ordered
+by increasing value of ℓ(µi ). It comes immediately that constraints related to
+adjacent policies (hw, µi+1 i − hw, µi i ≥ 1 − ξi,i+1 for 1 ≤ i < t − 1) entail all
+Pℓ(µi+1 )
+other constraints, and can be all satisfied by setting k=ℓ(µ
+w[k] = 1; slack
+i )+1
+variables ξi,j thus are 0 at the optimum.
+Problem (P) can thus be decomposed into t − 1 independent problems involving disjoint subsets of indices ]ℓ(µi ), ℓ(µi+1 )]; its solution w is given as:
+
+0
+if k < ℓ(µ1 ) or k > ℓ(µt )
+w[k] =
+1
+ℓ(µi+1 )−ℓ(µi ) if ℓ(µi ) < k ≤ ℓ(µi+1 )
+Proposition 1: In the RiverSwim setting, Jt (µ) = hwt , µi where wt satisfies:
+wt [k] = 0 if k ≤ ℓ(µ1 ) or k > ℓ(µt );
+wt [k] > N1 if ℓ(µ1 ) < k ≤ ℓ(µt );
+Pi=N
+
+k=1 wt [k] = t.
+
+Policy generation (section 3.4) considers both the current Jt and the diversity
+Et respective to the policy archive Πt , given as Et (µ) = min{∆(µ, µu ), µu ∈ Πt }.
+In the RiverSwim setting, it comes:
+∆(µ, µu ) =
+
+√
+
+|ℓ(µ) − ℓ(µu )| − min(ℓ(µ), ℓ(µu ))
+p
+ℓ(µ)ℓ(µu )
+
+(i,j)
+For i < j, |i−j|−√min
+=
+ij
+
+|ℓ(µ)−i|−min(ℓ(µ),i)
+
+√
+
+ℓ(µ) i
+
+q
+
+q
+
+j
+i − 2
+
+i
+j . It follows that the function i 7→
+
+is strictly decreasing on [1, ℓ(µ)] and strictly increasing on
+
+[ℓ(µ), +∞). It reaches its minimum value of −1 for i = ℓ(µ). As a consequence,
+for any policy µ in the archive, Et (µ) = −1.
+
+Let µt and µ∗ respectively denote the best policy in the archive Πt and the
+policy that goes exactly one step further right. We will now prove the following
+result:
+Proposition 2. The probability that µ∗ is generated at step t is bounded from
+1
+. Furthermore, after µ∗ has been generated, it will be selected accordbelow by eN
+ing to the selection criterion Ft (section 3.4), and demonstrated to the expert.
+Proof
+Generation step: Considering the boolean parametric representation space {0, 1}N ,
+the generation of new policies proceeds using the standard bitflip mutation, flipping each bit of the current µt with probability N1 . The probability to generate
+µ∗ from µt is lower-bounded by N1 (1 − N1 )ℓ(µt ) (flip bit ℓ(µt ) + 1 and do not flip
+any bit before that). Furthermore, (1 − N1 )ℓ(µt ) > (1 − N1 )N −1 > 1e and hence
+1
+the probability to generate µ∗ from µt is lower-bounded by eN
+.
+∗
+Selection step. As shown above, Et (µ ) > −1 and Et (µ) = −1 for all µ ∈ Πt . As
+the candidate policy selection is based on the maximization of Ft (µ) = hwt , µi +
+αt Et (µ), and using hwt , µt i = hwt , µt+1 i = t, it follows that Ft (µt ) < Ft (µ∗ ),
+and more generally, that Ft (µ) < Ft (µ∗ ) for all µ ∈ Πt . Consider now a policy
+µ that is not in the archive though ℓ(µ) < t (the archive does not need to
+contain all possible policies). From Proposition 1, it follows that hw, µi < t − N1 .
+Because Et (µ) is bounded, there exists a sufficiently small αt such that Ft (µ) =
+hwt , µi + αt Et (µ) < Ft (µ∗ ).
+
+Furthermore, thanks to the monotonicity of Et (µ) w.r.t. ℓ(µ), one has Ft (µt+i ) <
+Ft (µt+j ) for all i < j where ℓ(µt+i ) = ℓ(µt ) + i. Better RiverSwim policies will
+thus be selected along the policy generation and selection step.
+
+4
+
+Experimental Validation
+
+This section reports on the experimental validation of the PPL approach. For
+the sake of reproducibility, all reported results have been obtained using the
+publicly available simulator Roborobo [5].
+
+4.1
+
+Experiment Goals and Experimental Setting
+
+The experiments are meant to answer three main questions. The first one concerns the feasibility of PPL compared to baseline approaches. The use as surrogate optimization objective of the policy return estimate learned from the expert
+preferences, is compared to the direct use of the expert preferences. The performance indicator is the speed-up in terms of sample complexity (number of calls
+to the expert), needed to reach a reasonable level of performance. The second
+question regards the merits of the behavioral representation comparatively to
+the parametric one. More specifically, the point is to know whether BvR can enforce an effective trade-off between the number of sensori-motor states and the
+perceptual aliasing, enabling an accurate policy return estimate to be built from
+few orderings. A third question regards the merits of the exploration term used
+in the policy generation (self-training phase, section 3.4), and the entropy-based
+initialization process (section 3.5), and how they contribute to the overall performance of PPL. Three experiments are considered to answer these questions.
+The first one is an artificial problem which can be viewed as a 2D version of the
+RiverSwim [25]. The second experiment, inspired from [16], involves a robot in
+a maze and the goal is to reach a given location. The third experiment involves
+two robots and the goal is to enforce a coordinated exploration of the arena by
+the two robots. In all experiments the robotic architecture is a Cortex-M3 with 8
+infra-red (IR) sensors and two motors respectively controlling the rotational and
+translation speed. The IR range is 6 cm; the surface of the arena is 6.4 square
+meters.
+Every policy is implemented as a 1-hidden-layer feed-forward neural net, using the 8 IR sensors (and a bias) as input, with 10 neurons on the hidden layer,
+and the two motor commands as output (Θ = IR121 ). A random policy is built
+by uniformly selecting each weight in [−1, 1]. BvR is built using norm L∞ and
+ǫ = 0.45; the number of sensori-motor states, thus the BvR dimension, is below
+1,000. The policy return estimate is learned using SV M rank library [13] with
+linear kernel and default parameter C = 1 (section 3.3). The optimization algorithm used in the policy generation (section 3.4) and initialization (section 3.5)
+is a (1+λ)-ES [23] with λ = 7; the variance of the Gaussian distribution is initialized to .3, increased by a factor of 1.5 upon any improvement and decreased by a
+factor of 1.5−1/4 otherwise. The (1+λ)-ES is used for ng iterations in each policy
+generation step, with ng = 10 in the maze (respectively ng = 5 in the two-robot)
+experiment; it is used for 20 iterations in the initialization step. All presented
+results are averaged over 41 independent runs. Five algorithms are compared:
+PPLBvR with entropy-based initialization and exploration term, where the policy return estimate relies on the behavioral representation; PPLparam , which
+only differs from PPLBvR as the policy return estimate is learned using the
+parametric representation; Expert-Only, where the policy return estimate is replaced by the true expert preferences; Novelty-Search [16] which can be viewed
+
+as an exploration-only approach2 ; and PPLw/o i which differs from PPLBvR as
+it uses a random uniform initialization.
+4.2
+
+2D RiverSwim
+
+10
+
+8
+
+5
+
+6
+
+Exploration weight
+
+Epsilon
+
+True Policy Return
+
+In this 4 × 4 grid world, the robot starts in the lower left corner of the grid; the
+sought behavior is to reach the upper right corner and to stay there. The expert
+preference goes toward the policy going closer to the goal state, or reaching
+earlier the goal state. The action space includes the four move directions with
+deterministic transitions (the robot stays in the same position upon marching to
+the wall). For a time horizon H = 16, the BvR includes only 6334 distinguishable
+policies (to be compared with the actual 416 distinct policies). The small size of
+this grid world allows one to enumeratively optimize the policy return estimate,
+with and without the exploration term. Fig. 2 (left) displays the true policy
+return vs the number of calls to the expert. In this artificial problem, NoveltySearch outperforms PPL and discovers an optimal policy in the 20-th step. PPL
+discovers an optimal policy at circa the 30-th step. The exploration term plays an
+important role in PPL performance; Fig. 2 (right) displays the average weight αt
+of the exploration term. In this small-size problem, a mere exploration strategy
+is sufficient and typically Novelty-Search discovers two optimal policies in the
+first 100 steps on average; meanwhile, PPL discovers circa 25 optimal policies in
+the first 100 steps on average.
+
+0
+PPL - no exploration
+PPL
+Novelty Search
+
+-5
+0
+
+50
+
+4
+
+2
+
+100
+
+Number of calls to the expert
+
+10
+
+30
+
+50
+
+70
+
+90
+
+Number of calls to the expert
+
+Fig. 2. 2D RiverSwim: Performance of PPL and Novelty-Search, averaged over 41 runs
+with std. dev (left); average weight of the exploration term αt in PPL (right).
+
+4.3
+
+Reaching the End of the Maze
+
+In this experiment inspired from [15], the goal is to traverse the maze and reach
+the green zone when starting in the opposite initial position (Fig. 3-left). The
+2
+
+In each time step the candidate policy with highest average diversity compared to
+its k-nearest neighbors in the policy archive is selected, with k = 1 for the 2D
+RiverSwim, and k = 5 for both other experiments.
+
+True Policy Return
+
+time horizon H is 2,000; an oracle robot needs circa 1,000 moves to reach the
+target location. As in the RiverSwim problem, the expert preference goes toward
+the policy going closer to the goal state, or reaching earlier the goal state; the
+comparison leads to a tie if the difference is below 50 distance units or 50 time
+steps. The “true“ policy return is the remaining time when it first reaches the
+green zone, if it reaches it, minus the min distance of the trajectory to the green
+zone, otherwise. The main difficulty in this maze problem is the severe perceptual
+aliasing; all locations situated far from the walls look alike due to the IR sensor
+limitations.
+
+0
+
+-1000
+PPL-random init
+PPL
+Expert only
+PPL-parametric
+Novelty search
+
+-2000
+10
+
+30
+
+50
+
+70
+
+90
+
+Number of calls to expert
+
+Fig. 3. The maze experiment: the arena (left) and best performances averaged out of
+41 runs.
+
+This experiment supports the feasibility of the PPL scheme. A speed-up
+factor of circa 3 is observed compared to Expert-Only; on average PPL reaches
+the green zone after demonstrating 39 policies to the expert, whereas ExpertOnly needs 140 demonstrations (Fig. 4, left). This speed-up is explained as PPL
+filters out unpromising policies. Novelty-Search performs poorly on this problem
+comparatively to PPL and even comparatively to Expert-Only, which suggests
+that Novelty-Search might not scale up well with the size of the policy space.
+This experiment also establishes the merits of the behavioral representation.
+Fig. 4 (right) displays the average performance of PPLBvR and PPLparam when
+no exploration term is used, to only assess the accuracy of the policy return
+estimate. As can be seen, learning is very limited when done in the parametric
+representation by PPLparam , resulting in no speedup compared to Expert-Only
+(Fig. 3, right). A third lesson is that the entropy-based initialization does not
+seem to bring any significant improvement, as PPLBvR and PPLw/o i get same
+results after the very first steps (Fig. 3).
+4.4
+
+Synchronized Exploration
+
+This experiment investigates the feasibility of two robots exploring an arena (Fig.
+5, left) in a synchronous way, using the same policy. The expert preferences are
+
+1000
+
+True Policy Return
+
+True Policy Return
+
+-500
+0
+
+-1000
+
+Expert only
+PPL
+
+-2000
+10
+
+30
+
+50
+
+70
+
+-1000
+PPL-parametric
+PPL
+-1500
+
+-2000
+
+90
+
+10
+
+30
+
+Number of calls to the expert
+
+50
+
+70
+
+90
+
+Number of calls to the expert
+
+Fig. 4. The maze experiment: PPL vs Expert-Only (left); Accuracy of parametric and
+behavioral policy return estimate(right)
+
+emulated by associating to a policy the number of distinct 25x25 tiles explored
+by any of the two robots conditionally to the fact that their distance is below 100
+unit distances at the moment the tile is explored. Both robots start in (distinct)
+random positions. The difficulty of the task is that most policies wander in the
+arena, making it unlikely for the two robots to be anywhere close to one another
+at any point in time.
+The experimental results (Fig. 5, right) mainly confirm the lessons drawn
+from the previous experiment. PPL improves on Expert-Only, with a speedup circa 10, while Novelty-Search is slightly but significantly outperformed by
+Expert-Only. In the meanwhile, the entropy-based initialization does not make
+much of a difference after the first steps, and might even become counterproductive in the end.
+
+True Policy Return
+
+300
+
+200
+
+PPL-random init
+PPL
+Expert only
+Novelty Search
+
+100
+
+0
+10
+
+30
+
+50
+
+70
+
+90
+
+Number of calls to expert
+
+Fig. 5. Synchronous exploration: the arena (left) and the best average performance out
+of 41 runs (right).
+
+5
+
+Conclusion and Perspectives
+
+The presented preference-based policy learning demonstrates the feasibility of
+learning in a simulator-free setting. PPL can be seen as a variant of Inverse Optimal Control, with the difference that the demonstrations are done by the robot
+whereas the expert only provides some feedback (it’s better; it’s worse). PPL,
+without any assumptions on the level of expertise of the teacher, incrementally
+learns a policy return estimate. This learning is made possible through the original unsupervised behavioral representation BvR, based on the compression of the
+robot trajectories. The policy return estimate can be thought of as an embedded “system of values”, computable on-board. Further research will investigate
+the use of the policy return estimate within lifelong learning, e.g. to adjust the
+policy and compensate for the fatigue of the actuators. While the convergence
+of the approach can be established in the artificial RiverSwim framework [25],
+the experimental validation demonstrates that PPL can be used effectively to
+learn elementary behaviors involving one or two robots.
+The main limitation of the approach comes from the exponential increase of
+the behavioral representation w.r.t. the granularity of the sensori-motor states.
+Further work will investigate how to refine BvR, specifically using quad-trees to
+describe and retrieve the sensori-motor states while adaptively adjusting their
+granularity. A second perspective is to adjust the length of the self-training
+phases, taking inspiration from online learning on a budget [9]. A third research
+avenue is to reconsider the expert preferences in a Multiple-Instance perspective
+[10]; clearly, what the expert likes/dislikes might be a fragment of the policy
+trajectory, more than the entire trajectory.
+Acknowledgments. The first author is funded by FP7 European Project Symbrion, FET IP 216342, http://symbrion.eu/. This work is also partly funded by
+ANR Franco-Japanese project Sydinmalas ANR-08-BLAN-0178-01.
+
+References
+[1] P. Abbeel and A.Y. Ng. Apprenticeship Learning via Inverse Reinforcement Learning. In C.E. Brodley, editor, Proc. 21st Intl Conf. on Machine Learning (ICML2004), volume 69 of ACM Intl Conf. Proc. Series, pages 1–. ACM, 2004.
+[2] A. Auger. Convergence Results for the (1,λ)-SA-ES using the Theory of ϕirreducible Markov Chains. Theoretical Computer Science, 334(1-3):35–69, 2005.
+[3] M. Bain and C. Sammut. A Framework for Behavioural Cloning. In K. Furukawa,
+D. Michie, and S. Muggleton, editors, Machine Intelligence, volume 15, pages
+103–129. Oxford University Press, 1995.
+[4] G. Bakir, T. Hofmann, B. Scholkopf, A.J. Smola, B. Taskar, and S.V.N. Vishwanathan. Machine Learning with Structured Outputs. MIT Press, 2006.
+[5] N. Bredeche. http://www.lri.fr/∼bredeche/roborobo/.
+[6] E. Brochu, N. de Freitas, and A. Ghosh. Active Preference Learning with Discrete
+Choice Data. In Proc. NIPS 20, pages 409–416, 2008.
+[7] S. Calinon, F. Guenter, and A. Billard. On Learning, Representing and Generalizing a Task in a Humanoid Robot. IEEE Trans. on Systems, Man and Cybernetics,
+
+Special Issue on Robot Learning by Observation, Demonstration and Imitation,
+37(2):286–298, 2007.
+[8] Pieter-Tjerk de Boer, Dirk P. Kroese, Shie Mannor, and Reuven Y. Rubinstein.
+A Tutorial on the Cross-Entropy Method. Annals OR, 134(1):19–67, 2005.
+[9] O. Dekel, S. Shalev-Shwartz, and Y. Singer. The Forgetron: A Kernel-Based
+Perceptron on a Budget. SIAM J. Comput., 37:1342–1372, 2008.
+[10] T.G. Dietterich, R. Lathrop, and T. Lozano-Perez. Solving the Multiple-Instance
+Problem with Axis-Parallel Rectangles. Artif. Intelligence, 89 (1-2):31–71, 1997.
+[11] R.O. Duda and P.E. Hart. Pattern Classification and scene analysis. John Wiley
+and sons, Menlo Park, CA, 1973.
+[12] T. Joachims. A Support Vector Method for Multivariate Performance Measures.
+In L. De Raedt and S. Wrobel, editors, Proc. 22nd ICML, volume 119 of ACM
+Intl Conf. Proc. Series, pages 377–384. ACM, 2005.
+[13] T. Joachims. Training Linear SVMs in Linear Time. In T. Eliassi-Rad et al.,
+editor, Proc. 12th Intl Conf. KDDM, pages 217–226. ACM, 2006.
+[14] J. Zico Kolter, Pieter Abbeel, and Andrew Y. Ng. Hierarchical Apprenticeship
+Learning with Application to Quadruped Locomotion. In Proc. NIPS 20. MIT
+Press, 2007.
+[15] J. Lehman and K. O. Stanley. Exploiting Open-Endedness to Solve Problems
+Through the Search for Novelty. In Proc. Artificial Life XI, pages 329–336, 2008.
+[16] J. Lehman and K.O. Stanley. Exploiting Open-Endedness to Solve Problems
+through the Search for Novelty. In Proc. ALife-08. MIT Press, 2008.
+[17] S. Levine, Z. Popovic, and V. Koltun. Feature Construction for Inverse Reinforcement Learning. In Proc. NIPS 23, pages 1342–1350. 2010.
+[18] W. Liu and A. F. T. Winfield. Modeling and Optimization of Adaptive Foraging
+in Swarm Robotic Systems. Intl J. Robotic Research, 29(14):1743–1760, 2010.
+[19] A.Y. Ng and S. Russell. Algorithms for Inverse Reinforcement Learning. In
+P. Langley, editor, Proc. 17th ICML, pages 663–670. Morgan Kaufmann, 2000.
+[20] J. Peters and S. Schaal. Reinforcement Learning of Motor Skills with Policy
+Gradients. Neural Networks, 21(4):682–697, 2008.
+[21] M.-A. Ranzato, C. S. Poultney, S. Chopra, and Y. LeCun. Efficient Learning of
+Sparse Representations with an Energy-Based Model. In B. Schölkopf, J. C. Platt,
+and Th. Hoffman, editors, Proc. NIPS 19, pages 1137–1144. MIT Press, 2006.
+[22] A. Saxena, J. Driemeyer, and A.Y. Ng. Robotic Grasping of Novel Objects using
+Vision. Intl J. Robotics Research, 2008.
+[23] H.-P. Schwefel. Numerical Optimization of Computer Models. John Wiley & Sons,
+New-York, 1981. 1995 – 2nd edition.
+[24] T. S. Stirling, S. Wischmann, and D. Floreano. Energy-efficient Indoor Search by
+Swarms of Simulated Flying Robots without Global Information. Swarm Intelligence, 4(2):117–143, 2010.
+[25] A. L. Strehl, L. Li, E. Wiewiora, J. Langford, and M. L. Littman. PAC Model-free
+Reinforcement Learning. In Proc. ICML’06, pages 881–888, 2006.
+[26] R. Sutton and A. Barto. Reinforcement Learning: An Introduction. MIT Press,
+Cambridge, 1998.
+[27] U. Syed and R. Schapire. A Game-Theoretic Approach to Apprenticeship Learning. In Proc. NIPS 21, pages 1449–1456. MIT Press, 2008.
+[28] Christophe Thiery and Bruno Scherrer. Improvements on Learning Tetris with
+Cross Entropy. ICGA Journal, 32(1):23–33, 2009.
+[29] V. Trianni, S. Nolfi, and M. Dorigo. Cooperative Hole Avoidance in a Swarm-bot.
+Robotics and Autonomous Systems, 54(2):97–103, 2006.
+
+

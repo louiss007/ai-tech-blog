@@ -689,60 +689,61 @@ Gemma 2 的立场是“系统级”的：安全不是模型一个开关，而是
 
 ## 参考文献
 
-1. J. Achiam, S. Adler, S. Agarwal, et al. GPT-4 Technical Report. arXiv:2303.08774, 2023.
-2. R. Agarwal, N. Vieillard, Y. Zhou, et al. On-Policy Distillation of Language Models: Learning from Self-Generated Mistakes. ICLR, 2024.
-3. AI@Meta. Llama 3 Model Card. 2024.
-4. J. Ainslie, J. Lee-Thorp, M. de Jong, et al. GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints. arXiv:2305.13245, 2023.
-5. E. Almazrouei, H. Alobeidli, A. Alshamsi, et al. The Falcon Series of Open Language Models. 2023.
-6. R. Anil, A. M. Dai, O. Firat, et al. PaLM 2 Technical Report. arXiv:2305.10403, 2023.
-7. J. Austin, A. Odena, M. I. Nye, et al. Program Synthesis with Large Language Models. arXiv:2108.07732, 2021.
-8. P. Barham, A. Chowdhery, J. Dean, et al. Pathways: Asynchronous Distributed Dataflow for ML. 2022.
-9. I. Bello, H. Pham, Q. V. Le, et al. Neural Combinatorial Optimization with Reinforcement Learning. arXiv:1611.09940, 2016.
-10. I. Beltagy, M. E. Peters, and A. Cohan. Longformer: The Long-Document Transformer. arXiv:2004.05150, 2020.
-11. T. B. Brown, B. Mann, N. Ryder, et al. Language Models are Few-Shot Learners. arXiv:2005.14165, 2020.
-12. N. Carlini, D. Ippolito, M. Jagielski, et al. Quantifying Memorization Across Neural Language Models. arXiv:2202.07646, 2022.
-13. M. Chen, J. Tworek, H. Jun, et al. Evaluating Large Language Models Trained on Code. arXiv:2107.03374, 2021.
-14. W.-L. Chiang, L. Zheng, Y. Sheng, et al. Chatbot Arena: An Open Platform for Evaluating LLMs by Human Preference. 2024.
-15. C. Clark, K. Lee, M. Chang, et al. BoolQ: Exploring the Surprising Difficulty of Natural Yes/No Questions. arXiv:1905.10044, 2019.
-16. K. Cobbe, V. Kosaraju, M. Bavarian, et al. Training Verifiers to Solve Math Word Problems. arXiv:2110.14168, 2021.
-17. Gemini Team. Gemini: A Family of Highly Capable Multimodal Models. 2023.
-18. Gemini Team. Gemini 1.5: Unlocking Multimodal Understanding Across Millions of Tokens of Context. 2024.
-19. Gemma Team. Gemma: Open Models Based on Gemini Research and Technology. 2024.
-20. Y. Gu, L. Dong, F. Wei, and M. Huang. MiniLLM: Knowledge Distillation of Large Language Models. ICLR, 2024.
-21. D. Hendrycks, C. Burns, S. Basart, et al. Measuring Massive Multitask Language Understanding. arXiv:2009.03300, 2020.
-22. G. Hinton, O. Vinyals, and J. Dean. Distilling the Knowledge in a Neural Network. arXiv:1503.02531, 2015.
-23. J. Hoffmann, S. Borgeaud, A. Mensch, et al. Training Compute-Optimal Large Language Models. arXiv:2203.15556, 2022.
-24. D. Ippolito, F. Tramèr, M. Nasr, et al. Preventing Verbatim Memorization in Language Models Gives a False Sense of Privacy. arXiv:2210.17546, 2022.
-25. A. Q. Jiang, A. Sablayrolles, A. Mensch, et al. Mistral 7B. 2023.
-26. M. Kahng, I. Tenney, M. Pushkarna, et al. LLM Comparator: Visual Analytics for Side-by-Side Evaluation of Large Language Models. arXiv:2402.10524, 2024.
-27. M. Kinniment, L. J. K. Sato, H. Du, et al. Evaluating Language-Model Agents on Realistic Autonomous Tasks. arXiv:2312.11671, 2024.
-28. T. Kudo and J. Richardson. SentencePiece: A Simple and Language Independent Subword Tokenizer and Detokenizer for Neural Text Processing. EMNLP System Demonstrations, 2018.
-29. S. Kudugunta, I. Caswell, B. Zhang, et al. MADLAD-400: A Multilingual and Document-Level Large Audited Dataset. arXiv:2309.04662, 2023.
-30. T. Kwiatkowski, J. Palomaki, O. Redfield, et al. Natural Questions: A Benchmark for Question Answering Research. TACL, 2019.
-31. Z. Lin, J. Cui, X. Liao, and X. Wang. Malla: Demystifying Real-World Large Language Model Integrated Malicious Services. arXiv:2401.03315, 2024.
-32. M. Luong, H. Pham, and C. D. Manning. Effective Approaches to Attention-Based Neural Machine Translation. arXiv:1508.04025, 2015.
-33. Macknight, Aung, and Gomes. Personal Communication. 2024.
-34. M. Mozes, J. Hoffmann, K. Tomanek, et al. Towards Agile Text Classifiers for Everyone. arXiv:2302.06541, 2023.
-35. M. Nasr, N. Carlini, J. Hayase, et al. Scalable Extraction of Training Data from (Production) Language Models. arXiv:2311.17035, 2023.
-36. M. Phuong, M. Aitchison, E. Catt, et al. Evaluating Frontier Models for Dangerous Capabilities. arXiv:2403.13793, 2024.
-37. A. Radford, J. Wu, R. Child, et al. Language Models are Unsupervised Multitask Learners. 2019.
-38. C. Raffel, N. Shazeer, A. Roberts, et al. Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer. arXiv:1910.10683, 2019.
-39. A. Ramé, J. Ferret, N. Vieillard, et al. WARP: On the Benefits of Weight Averaged Rewarded Policies. 2024.
-40. J. Ren, S. Rajbhandari, R. Y. Aminabadi, et al. ZeRO-Offload: Democratizing Billion-Scale Model Training. USENIX ATC, 2021.
-41. A. Roberts, H. W. Chung, G. Mishra, et al. Scaling Up Models and Data with T5X and SeqIO. JMLR, 2023.
-42. K. Sakaguchi, R. L. Bras, C. Bhagavatula, and Y. Choi. WinoGrande: An Adversarial Winograd Schema Challenge at Scale. arXiv:1907.10641, 2019.
-43. N. Shazeer. GLU Variants Improve Transformer. arXiv:2002.05202, 2020.
-44. T. Shevlane, S. Farquhar, B. Garfinkel, et al. Model Evaluation for Extreme Risks. arXiv:2305.15324, 2023.
-45. J. Su, Y. Lu, S. Pan, B. Wen, and Y. Liu. RoFormer: Enhanced Transformer with Rotary Position Embedding. arXiv:2104.09864, 2021.
-46. M. Suzgun, N. Scales, N. Schärli, et al. Challenging BIG-Bench Tasks and Whether Chain-of-Thought Can Solve Them. arXiv:2210.09261, 2022.
-47. Q. Team. Introducing Qwen1.5. 2024.
-48. I. Tenney, J. Wexler, J. Bastings, et al. The Language Interpretability Tool: Extensible, Interactive Visualizations and Analysis for NLP Models. arXiv:2008.05122, 2020.
-49. H. Touvron, T. Lavril, G. Izacard, et al. LLaMA: Open and Efficient Foundation Language Models. 2023.
-50. A. Vaswani, N. Shazeer, N. Parmar, et al. Attention Is All You Need. arXiv:1706.03762, 2017.
-51. L. Weidinger, J. Mellor, M. Rauh, et al. Ethical and Social Risks of Harm from Language Models. arXiv:2112.04359, 2021.
-52. xAI. Grok-1. 2024.
-53. XLA. XLA: Optimizing Compiler for TensorFlow. 2019.
-54. Y. Xu, H. Lee, D. Chen, et al. GSPMD: General and Scalable Parallelization for ML Computation Graphs. arXiv:2105.04663, 2021.
-55. J. Yang, A. Prabhakar, K. Narasimhan, and S. Yao. InterCode: Standardizing and Benchmarking Interactive Coding with Execution Feedback. arXiv:2306.14898, 2023.
-56. B. Zhang and R. Sennrich. Root Mean Square Layer Normalization. arXiv:1910.07467, 2019.
-57. L. Zheng, W.-L. Chiang, Y. Sheng, et al. LMSYS-Chat-1M: A Large-Scale Real-World LLM Conversation Dataset. arXiv:2309.11998, 2023.
+1. Gemma Team. Gemma 2: Improving Open Language Models at a Practical Size. arXiv:2408.00118, 2024.
+2. J. Achiam, S. Adler, S. Agarwal, et al. GPT-4 Technical Report. arXiv:2303.08774, 2023.
+3. R. Agarwal, N. Vieillard, Y. Zhou, et al. On-Policy Distillation of Language Models: Learning from Self-Generated Mistakes. ICLR, 2024.
+4. AI@Meta. Llama 3 Model Card. 2024.
+5. J. Ainslie, J. Lee-Thorp, M. de Jong, et al. GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints. arXiv:2305.13245, 2023.
+6. E. Almazrouei, H. Alobeidli, A. Alshamsi, et al. The Falcon Series of Open Language Models. 2023.
+7. R. Anil, A. M. Dai, O. Firat, et al. PaLM 2 Technical Report. arXiv:2305.10403, 2023.
+8. J. Austin, A. Odena, M. I. Nye, et al. Program Synthesis with Large Language Models. arXiv:2108.07732, 2021.
+9. P. Barham, A. Chowdhery, J. Dean, et al. Pathways: Asynchronous Distributed Dataflow for ML. 2022.
+10. I. Bello, H. Pham, Q. V. Le, et al. Neural Combinatorial Optimization with Reinforcement Learning. arXiv:1611.09940, 2016.
+11. I. Beltagy, M. E. Peters, and A. Cohan. Longformer: The Long-Document Transformer. arXiv:2004.05150, 2020.
+12. T. B. Brown, B. Mann, N. Ryder, et al. Language Models are Few-Shot Learners. arXiv:2005.14165, 2020.
+13. N. Carlini, D. Ippolito, M. Jagielski, et al. Quantifying Memorization Across Neural Language Models. arXiv:2202.07646, 2022.
+14. M. Chen, J. Tworek, H. Jun, et al. Evaluating Large Language Models Trained on Code. arXiv:2107.03374, 2021.
+15. W.-L. Chiang, L. Zheng, Y. Sheng, et al. Chatbot Arena: An Open Platform for Evaluating LLMs by Human Preference. 2024.
+16. C. Clark, K. Lee, M. Chang, et al. BoolQ: Exploring the Surprising Difficulty of Natural Yes/No Questions. arXiv:1905.10044, 2019.
+17. K. Cobbe, V. Kosaraju, M. Bavarian, et al. Training Verifiers to Solve Math Word Problems. arXiv:2110.14168, 2021.
+18. Gemini Team. Gemini: A Family of Highly Capable Multimodal Models. 2023.
+19. Gemini Team. Gemini 1.5: Unlocking Multimodal Understanding Across Millions of Tokens of Context. 2024.
+20. Gemma Team. Gemma: Open Models Based on Gemini Research and Technology. 2024.
+21. Y. Gu, L. Dong, F. Wei, and M. Huang. MiniLLM: Knowledge Distillation of Large Language Models. ICLR, 2024.
+22. D. Hendrycks, C. Burns, S. Basart, et al. Measuring Massive Multitask Language Understanding. arXiv:2009.03300, 2020.
+23. G. Hinton, O. Vinyals, and J. Dean. Distilling the Knowledge in a Neural Network. arXiv:1503.02531, 2015.
+24. J. Hoffmann, S. Borgeaud, A. Mensch, et al. Training Compute-Optimal Large Language Models. arXiv:2203.15556, 2022.
+25. D. Ippolito, F. Tramèr, M. Nasr, et al. Preventing Verbatim Memorization in Language Models Gives a False Sense of Privacy. arXiv:2210.17546, 2022.
+26. A. Q. Jiang, A. Sablayrolles, A. Mensch, et al. Mistral 7B. 2023.
+27. M. Kahng, I. Tenney, M. Pushkarna, et al. LLM Comparator: Visual Analytics for Side-by-Side Evaluation of Large Language Models. arXiv:2402.10524, 2024.
+28. M. Kinniment, L. J. K. Sato, H. Du, et al. Evaluating Language-Model Agents on Realistic Autonomous Tasks. arXiv:2312.11671, 2024.
+29. T. Kudo and J. Richardson. SentencePiece: A Simple and Language Independent Subword Tokenizer and Detokenizer for Neural Text Processing. EMNLP System Demonstrations, 2018.
+30. S. Kudugunta, I. Caswell, B. Zhang, et al. MADLAD-400: A Multilingual and Document-Level Large Audited Dataset. arXiv:2309.04662, 2023.
+31. T. Kwiatkowski, J. Palomaki, O. Redfield, et al. Natural Questions: A Benchmark for Question Answering Research. TACL, 2019.
+32. Z. Lin, J. Cui, X. Liao, and X. Wang. Malla: Demystifying Real-World Large Language Model Integrated Malicious Services. arXiv:2401.03315, 2024.
+33. M. Luong, H. Pham, and C. D. Manning. Effective Approaches to Attention-Based Neural Machine Translation. arXiv:1508.04025, 2015.
+34. Macknight, Aung, and Gomes. Personal Communication. 2024.
+35. M. Mozes, J. Hoffmann, K. Tomanek, et al. Towards Agile Text Classifiers for Everyone. arXiv:2302.06541, 2023.
+36. M. Nasr, N. Carlini, J. Hayase, et al. Scalable Extraction of Training Data from (Production) Language Models. arXiv:2311.17035, 2023.
+37. M. Phuong, M. Aitchison, E. Catt, et al. Evaluating Frontier Models for Dangerous Capabilities. arXiv:2403.13793, 2024.
+38. A. Radford, J. Wu, R. Child, et al. Language Models are Unsupervised Multitask Learners. 2019.
+39. C. Raffel, N. Shazeer, A. Roberts, et al. Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer. arXiv:1910.10683, 2019.
+40. A. Ramé, J. Ferret, N. Vieillard, et al. WARP: On the Benefits of Weight Averaged Rewarded Policies. 2024.
+41. J. Ren, S. Rajbhandari, R. Y. Aminabadi, et al. ZeRO-Offload: Democratizing Billion-Scale Model Training. USENIX ATC, 2021.
+42. A. Roberts, H. W. Chung, G. Mishra, et al. Scaling Up Models and Data with T5X and SeqIO. JMLR, 2023.
+43. K. Sakaguchi, R. L. Bras, C. Bhagavatula, and Y. Choi. WinoGrande: An Adversarial Winograd Schema Challenge at Scale. arXiv:1907.10641, 2019.
+44. N. Shazeer. GLU Variants Improve Transformer. arXiv:2002.05202, 2020.
+45. T. Shevlane, S. Farquhar, B. Garfinkel, et al. Model Evaluation for Extreme Risks. arXiv:2305.15324, 2023.
+46. J. Su, Y. Lu, S. Pan, B. Wen, and Y. Liu. RoFormer: Enhanced Transformer with Rotary Position Embedding. arXiv:2104.09864, 2021.
+47. M. Suzgun, N. Scales, N. Schärli, et al. Challenging BIG-Bench Tasks and Whether Chain-of-Thought Can Solve Them. arXiv:2210.09261, 2022.
+48. Q. Team. Introducing Qwen1.5. 2024.
+49. I. Tenney, J. Wexler, J. Bastings, et al. The Language Interpretability Tool: Extensible, Interactive Visualizations and Analysis for NLP Models. arXiv:2008.05122, 2020.
+50. H. Touvron, T. Lavril, G. Izacard, et al. LLaMA: Open and Efficient Foundation Language Models. 2023.
+51. A. Vaswani, N. Shazeer, N. Parmar, et al. Attention Is All You Need. arXiv:1706.03762, 2017.
+52. L. Weidinger, J. Mellor, M. Rauh, et al. Ethical and Social Risks of Harm from Language Models. arXiv:2112.04359, 2021.
+53. xAI. Grok-1. 2024.
+54. XLA. XLA: Optimizing Compiler for TensorFlow. 2019.
+55. Y. Xu, H. Lee, D. Chen, et al. GSPMD: General and Scalable Parallelization for ML Computation Graphs. arXiv:2105.04663, 2021.
+56. J. Yang, A. Prabhakar, K. Narasimhan, and S. Yao. InterCode: Standardizing and Benchmarking Interactive Coding with Execution Feedback. arXiv:2306.14898, 2023.
+57. B. Zhang and R. Sennrich. Root Mean Square Layer Normalization. arXiv:1910.07467, 2019.
+58. L. Zheng, W.-L. Chiang, Y. Sheng, et al. LMSYS-Chat-1M: A Large-Scale Real-World LLM Conversation Dataset. arXiv:2309.11998, 2023.

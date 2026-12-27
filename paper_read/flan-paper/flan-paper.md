@@ -635,73 +635,74 @@ FLAN 这篇论文可以用三笔账收尾。
 
 ## 参考文献
 
-1. Aghajanyan, A., Gupta, A., Shrivastava, A., Chen, X., Zettlemoyer, L., & Gupta, S. (2021). Muppet: Massive Multi-task Representations with Pre-Finetuning. arXiv:2101.11038.
-2. Arivazhagan, N., Bapna, A., Firat, O., Lepikhin, D., Johnson, M., Krikun, M., et al. (2019). Massively Multilingual Neural Machine Translation in the Wild: Findings and Challenges. arXiv:1907.05019.
-3. Austin, J., Odena, A., Nye, M., Bosma, M., Michalewski, H., Dohan, D., et al. (2021). Program Synthesis with Large Language Models. arXiv:2108.07732.
-4. Axelrod, A., He, X., & Gao, J. (2011). Domain Adaptation via Pseudo In-domain Data Selection. EMNLP 2011.
-5. Bañón, M., Chen, P., Haddow, B., Heafield, K., Hoang, H., Esplà-Gomis, M., et al. (2020). ParaCrawl: Web-Scale Acquisition of Parallel Corpora. ACL 2020.
-6. Bender, E. M., & Koller, A. (2020). Climbing towards NLU: On Meaning, Form, and Understanding in the Age of Data. ACL 2020.
-7. Bender, E. M., Gebru, T., McMillan-Major, A., & Shmitchell, S. (2021). On the Dangers of Stochastic Parrots: Can Language Models Be Too Big? FAccT 2021.
-8. Bentivogli, L., Clark, P., Dagan, I., & Giampiccolo, D. (2009). The Fifth PASCAL Recognizing Textual Entailment Challenge. TAC 2009.
-9. Bisk, Y., Zellers, R., Le Bras, R., Gao, J., & Choi, Y. (2020). PIQA: Reasoning about Physical Commonsense in Natural Language. AAAI 2020.
-10. Bojar, O., Buck, C., Federmann, C., Haddow, B., Koehn, P., Monz, C., et al. (Eds.). (2014). Proceedings of the Ninth Workshop on Statistical Machine Translation. WMT 2014.
-11. Bojar, O., Buck, C., Chatterjee, R., Federmann, C., Guillou, L., Haddow, B., et al. (Eds.). (2016). Proceedings of the First Conference on Machine Translation. WMT 2016.
-12. Bommasani, R., Hudson, D. A., Adeli, E., Altman, R., Arora, S., von Arx, S., et al. (2021). On the Opportunities and Risks of Foundation Models. arXiv:2108.07258.
-13. Bowman, S. R., Angeli, G., Potts, C., & Manning, C. D. (2015). A Large Annotated Corpus for Learning Natural Language Inference. EMNLP 2015.
-14. Brown, T., Mann, B., Ryder, N., Subbiah, M., Kaplan, J. D., Dhariwal, P., et al. (2020). Language Models are Few-Shot Learners. NeurIPS 2020.
-15. Chai, D., Wu, W., Han, Q., Wu, F., & Li, J. (2020). Description Based Text Classification with Reinforcement Learning. ICML 2020.
-16. Chen, M., Tworek, J., Jun, H., Yuan, Q., Ponde, H., Kaplan, J., et al. (2021). Evaluating Large Language Models Trained on Code. arXiv:2107.03374.
-17. Choi, E., He, H., Iyyer, M., Yatskar, M., Yih, W., Choi, Y., et al. (2018). QuAC: Question Answering in Context. EMNLP 2018.
-18. Clark, C., Lee, K., Chang, M.-W., Kwiatkowski, T., Collins, M., & Toutanova, K. (2019a). BoolQ: Exploring the Surprising Difficulty of Natural Yes/No Questions. NAACL 2019.
-19. Clark, K., Luong, M.-T., Khandelwal, U., Manning, C. D., & Le, Q. V. (2019b). BAM! Born-Again Multi-Task Networks for Natural Language Understanding. ACL 2019.
-20. Clark, P., Cowhey, I., Etzioni, O., Khot, T., Sabharwal, A., Schoenick, C., & Tafjord, O. (2018). Think You Have Solved Question Answering? Try ARC, the AI2 Reasoning Challenge. arXiv:1803.05457.
-21. Collobert, R., Weston, J., Bottou, L., Karlen, M., Kavukcuoglu, K., & Kuksa, P. (2011). Natural Language Processing (Almost) from Scratch. JMLR 12.
-22. Dagan, I., Glickman, O., & Magnini, B. (2005). The PASCAL Recognising Textual Entailment Challenge. MLCW 2005.
-23. Dai, A. M., & Le, Q. V. (2015). Semi-supervised Sequence Learning. NeurIPS 2015.
-24. De Marneffe, M.-C., Simons, M., & Tonhauser, J. (2019). The CommitmentBank: Investigating Projection in Naturally Occurring Discourse. Sinn und Bedeutung.
-25. Devlin, J., Chang, M.-W., Lee, K., & Toutanova, K. (2019). BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding. NAACL 2019.
-26. Dolan, W. B., & Brockett, C. (2005). Automatically Constructing a Corpus of Sentential Paraphrases. IWP 2005.
-27. Du, N., Huang, Y., Dai, A. M., Tong, S., Lepikhin, D., Xu, Y., et al. (2021). GLaM: Efficient Scaling of Language Models with Mixture-of-Experts. arXiv:2112.06905.
-28. Dua, D., Wang, Y., Dasigi, P., Stanovsky, G., Singh, S., & Gardner, M. (2019). DROP: A Reading Comprehension Benchmark Requiring Discrete Reasoning over Paragraphs. NAACL 2019.
-29. Dušek, O., Howcroft, D. M., & Rieser, V. (2019). Semantic Noise Matters for Neural Natural Language Generation. INLG 2019.
-30. Edunov, S., Ott, M., Auli, M., & Grangier, D. (2018). Understanding Back-Translation at Scale. EMNLP 2018.
-31. Efrat, A., & Levy, O. (2020). The Turking Test: Can Language Models Understand Instructions? arXiv:2010.11982.
-32. Fedus, W., Zoph, B., & Shazeer, N. (2021). Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity. arXiv:2101.03961.
-33. Finn, C., Abbeel, P., & Levine, S. (2017). Model-Agnostic Meta-Learning for Fast Adaptation of Deep Networks. ICML 2017.
-34. Gao, T., Fisch, A., & Chen, D. (2021). Making Pre-trained Language Models Better Few-shot Learners. ACL 2021.
-35. Gardent, C., Shimorina, A., Narayan, S., & Perez-Beltrachini, L. (2017). The WebNLG Challenge: Generating Text from RDF Data. INLG 2017.
-36. Gehrmann, S., Adewumi, T., Aggarwal, K., et al. (2021). The GEM Benchmark: Natural Language Generation, Its Evaluation and Metrics. GEM 2021.
-37. Giampiccolo, D., Magnini, B., Dagan, I., & Dolan, B. (2007). The Third PASCAL Recognizing Textual Entailment Challenge. ACL-PASCAL Workshop.
-38. Gliwa, B., Mochol, I., Biesek, M., & Wawer, A. (2019). SAMSum Corpus: A Human-Annotated Dialogue Dataset for Abstractive Summarization. NFI 2019.
-39. Go, A., Bhayani, R., & Huang, L. (2009). Twitter Sentiment Classification Using Distant Supervision. CS224N Project Report.
-40. Goldwasser, D., & Roth, D. (2014). Learning from Natural Instructions. Machine Learning 94(2).
-41. Holtzman, A., West, P., Shwartz, V., Choi, Y., & Zettlemoyer, L. (2021). Surface Form Competition: Why the Highest Probability Answer Isn’t Always Right. EMNLP 2021.
-42. Khashabi, D., Chaturvedi, S., Roth, M., Upadhyay, S., & Roth, D. (2018). Looking Beyond the Surface: A Challenge Set for Reading Comprehension over Multiple Sentences. NAACL 2018.
-43. Kumar, A., Irsoy, O., Ondruska, P., Iyyer, M., Bradbury, J., Gulrajani, I., et al. (2016). Ask Me Anything: Dynamic Memory Networks for Natural Language Processing. ICML 2016.
-44. Kwiatkowski, T., Palomaki, J., Redfield, O., Collins, M., Parikh, A., Alberti, C., et al. (2019). Natural Questions: A Benchmark for Question Answering Research. TACL 7.
-45. Lester, B., Al-Rfou, R., & Constant, N. (2021). The Power of Scale for Parameter-Efficient Prompt Tuning. EMNLP 2021.
-46. Levesque, H., Davis, E., & Morgenstern, L. (2012). The Winograd Schema Challenge. KR 2012.
-47. Li, X. L., & Liang, P. (2021). Prefix-Tuning: Optimizing Continuous Prompts for Generation. ACL 2021.
-48. Liu, P., Yuan, W., Fu, J., Jiang, Z., Hayashi, H., & Neubig, G. (2021). Pre-train, Prompt, and Predict: A Systematic Survey of Prompting Methods in Natural Language Processing. arXiv:2107.13586.
-49. Luong, M.-T., Le, Q. V., Sutskever, I., Vinyals, O., & Kaiser, L. (2016). Multi-task Sequence to Sequence Learning. ICLR 2016.
-50. Maas, A. L., Daly, R. E., Pham, P. T., Huang, D., Ng, A. Y., & Potts, C. (2011). Learning Word Vectors for Sentiment Analysis. ACL 2011.
-51. McCann, B., Keskar, N. S., Xiong, C., & Socher, R. (2018). The Natural Language Decathlon: Multitask Learning as Question Answering. arXiv:1806.08730.
-52. Mihaylov, T., Clark, P., Khot, T., & Sabharwal, A. (2018). Can a Suit of Armor Conduct Electricity? A New Dataset for Open Book Question Answering. EMNLP 2018.
-53. Mishra, S., Khashabi, D., Baral, C., & Hajishirzi, H. (2021). Natural Instructions: Benchmarking Generalization to New Tasks from Natural Language Instructions. arXiv:2104.08773.
-54. Mostafazadeh, N., Chambers, N., He, X., Parikh, D., Batra, D., Vanderwende, L., et al. (2016). A Corpus and Cloze Evaluation for Deeper Understanding of Commonsense Stories. NAACL 2016.
-55. Nie, Y., Williams, A., Dinan, E., Bansal, M., Weston, J., & Kiela, D. (2020). Adversarial NLI: A New Benchmark for Natural Language Understanding. ACL 2020.
-56. Ouyang, L., Wu, J., Jiang, X., Almeida, D., Wainwright, C. L., Mishkin, P., et al. (2022). Training Language Models to Follow Instructions with Human Feedback. arXiv:2203.02155.
-57. Raffel, C., Shazeer, N., Roberts, A., Lee, K., Narang, S., Matena, M., et al. (2020). Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer. JMLR 21(140).
-58. Rajpurkar, P., Zhang, J., Lopyrev, K., & Liang, P. (2016). SQuAD: 100,000+ Questions for Machine Comprehension of Text. EMNLP 2016.
-59. Rajpurkar, P., Jia, R., & Liang, P. (2018). Know What You Don’t Know: Unanswerable Questions for SQuAD. ACL 2018.
-60. Sanh, V., Webson, A., Raffel, C., Bach, S. H., Sutawika, L., Alyafeai, Z., et al. (2021). Multitask Prompted Training Enables Zero-Shot Task Generalization. arXiv:2110.08207.
-61. Shazeer, N., & Stern, M. (2018). Adafactor: Adaptive Learning Rates with Sublinear Memory Cost. ICML 2018.
-62. Socher, R., Perelygin, A., Wu, J., Chuang, J., Manning, C. D., Ng, A., & Potts, C. (2013). Recursive Deep Models for Semantic Compositionality Over a Sentiment Treebank. EMNLP 2013.
-63. Solaiman, I., & Dennison, C. (2021). Process for Adapting Language Models to Society (PALMS) with Values-Targeted Datasets. NeurIPS 2021.
-64. Thoppilan, R., De Freitas, D., Hall, J., Shazeer, N., Kulshreshtha, A., Cheng, H.-T., et al. (2022). LaMDA: Language Models for Dialog Applications. arXiv:2201.08239.
-65. Wang, A., Singh, A., Michael, J., Hill, F., Levy, O., & Bowman, S. R. (2019a). GLUE: A Multi-Task Benchmark and Analysis Platform for Natural Language Understanding. ICLR 2019.
-66. Wang, A., Pruksachatkun, Y., Nangia, N., Singh, A., Michael, J., Hill, F., et al. (2019b). SuperGLUE: A Stickier Benchmark for General-Purpose Language Understanding Systems. NeurIPS 2019.
-67. Williams, A., Nangia, N., & Bowman, S. (2018). A Broad-Coverage Challenge Corpus for Sentence Understanding through Inference. NAACL 2018.
-68. Zellers, R., Holtzman, A., Bisk, Y., Farhadi, A., & Choi, Y. (2019). HellaSwag: Can a Machine Really Finish Your Sentence? ACL 2019.
-69. Chung, H. W., Hou, L., Longpre, S., Zoph, B., Tay, Y., Fedus, W., et al. (2022). Scaling Instruction-Finetuned Language Models. arXiv:2210.11416.
-70. Longpre, S., Hou, L., Vu, T., Webson, A., Chung, H. W., Tay, Y., et al. (2023). The Flan Collection: Designing Data and Methods for Effective Instruction Tuning. ICML 2023. arXiv:2301.13688.
+1. Wei, J., Bosma, M., Zhao, V. Y., Guu, K., Yu, A. W., Lester, B., et al. (2021). Finetuned Language Models Are Zero-Shot Learners. ICLR 2022. arXiv:2109.01652.
+2. Aghajanyan, A., Gupta, A., Shrivastava, A., Chen, X., Zettlemoyer, L., & Gupta, S. (2021). Muppet: Massive Multi-task Representations with Pre-Finetuning. arXiv:2101.11038.
+3. Arivazhagan, N., Bapna, A., Firat, O., Lepikhin, D., Johnson, M., Krikun, M., et al. (2019). Massively Multilingual Neural Machine Translation in the Wild: Findings and Challenges. arXiv:1907.05019.
+4. Austin, J., Odena, A., Nye, M., Bosma, M., Michalewski, H., Dohan, D., et al. (2021). Program Synthesis with Large Language Models. arXiv:2108.07732.
+5. Axelrod, A., He, X., & Gao, J. (2011). Domain Adaptation via Pseudo In-domain Data Selection. EMNLP 2011.
+6. Bañón, M., Chen, P., Haddow, B., Heafield, K., Hoang, H., Esplà-Gomis, M., et al. (2020). ParaCrawl: Web-Scale Acquisition of Parallel Corpora. ACL 2020.
+7. Bender, E. M., & Koller, A. (2020). Climbing towards NLU: On Meaning, Form, and Understanding in the Age of Data. ACL 2020.
+8. Bender, E. M., Gebru, T., McMillan-Major, A., & Shmitchell, S. (2021). On the Dangers of Stochastic Parrots: Can Language Models Be Too Big? FAccT 2021.
+9. Bentivogli, L., Clark, P., Dagan, I., & Giampiccolo, D. (2009). The Fifth PASCAL Recognizing Textual Entailment Challenge. TAC 2009.
+10. Bisk, Y., Zellers, R., Le Bras, R., Gao, J., & Choi, Y. (2020). PIQA: Reasoning about Physical Commonsense in Natural Language. AAAI 2020.
+11. Bojar, O., Buck, C., Federmann, C., Haddow, B., Koehn, P., Monz, C., et al. (Eds.). (2014). Proceedings of the Ninth Workshop on Statistical Machine Translation. WMT 2014.
+12. Bojar, O., Buck, C., Chatterjee, R., Federmann, C., Guillou, L., Haddow, B., et al. (Eds.). (2016). Proceedings of the First Conference on Machine Translation. WMT 2016.
+13. Bommasani, R., Hudson, D. A., Adeli, E., Altman, R., Arora, S., von Arx, S., et al. (2021). On the Opportunities and Risks of Foundation Models. arXiv:2108.07258.
+14. Bowman, S. R., Angeli, G., Potts, C., & Manning, C. D. (2015). A Large Annotated Corpus for Learning Natural Language Inference. EMNLP 2015.
+15. Brown, T., Mann, B., Ryder, N., Subbiah, M., Kaplan, J. D., Dhariwal, P., et al. (2020). Language Models are Few-Shot Learners. NeurIPS 2020.
+16. Chai, D., Wu, W., Han, Q., Wu, F., & Li, J. (2020). Description Based Text Classification with Reinforcement Learning. ICML 2020.
+17. Chen, M., Tworek, J., Jun, H., Yuan, Q., Ponde, H., Kaplan, J., et al. (2021). Evaluating Large Language Models Trained on Code. arXiv:2107.03374.
+18. Choi, E., He, H., Iyyer, M., Yatskar, M., Yih, W., Choi, Y., et al. (2018). QuAC: Question Answering in Context. EMNLP 2018.
+19. Clark, C., Lee, K., Chang, M.-W., Kwiatkowski, T., Collins, M., & Toutanova, K. (2019a). BoolQ: Exploring the Surprising Difficulty of Natural Yes/No Questions. NAACL 2019.
+20. Clark, K., Luong, M.-T., Khandelwal, U., Manning, C. D., & Le, Q. V. (2019b). BAM! Born-Again Multi-Task Networks for Natural Language Understanding. ACL 2019.
+21. Clark, P., Cowhey, I., Etzioni, O., Khot, T., Sabharwal, A., Schoenick, C., & Tafjord, O. (2018). Think You Have Solved Question Answering? Try ARC, the AI2 Reasoning Challenge. arXiv:1803.05457.
+22. Collobert, R., Weston, J., Bottou, L., Karlen, M., Kavukcuoglu, K., & Kuksa, P. (2011). Natural Language Processing (Almost) from Scratch. JMLR 12.
+23. Dagan, I., Glickman, O., & Magnini, B. (2005). The PASCAL Recognising Textual Entailment Challenge. MLCW 2005.
+24. Dai, A. M., & Le, Q. V. (2015). Semi-supervised Sequence Learning. NeurIPS 2015.
+25. De Marneffe, M.-C., Simons, M., & Tonhauser, J. (2019). The CommitmentBank: Investigating Projection in Naturally Occurring Discourse. Sinn und Bedeutung.
+26. Devlin, J., Chang, M.-W., Lee, K., & Toutanova, K. (2019). BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding. NAACL 2019.
+27. Dolan, W. B., & Brockett, C. (2005). Automatically Constructing a Corpus of Sentential Paraphrases. IWP 2005.
+28. Du, N., Huang, Y., Dai, A. M., Tong, S., Lepikhin, D., Xu, Y., et al. (2021). GLaM: Efficient Scaling of Language Models with Mixture-of-Experts. arXiv:2112.06905.
+29. Dua, D., Wang, Y., Dasigi, P., Stanovsky, G., Singh, S., & Gardner, M. (2019). DROP: A Reading Comprehension Benchmark Requiring Discrete Reasoning over Paragraphs. NAACL 2019.
+30. Dušek, O., Howcroft, D. M., & Rieser, V. (2019). Semantic Noise Matters for Neural Natural Language Generation. INLG 2019.
+31. Edunov, S., Ott, M., Auli, M., & Grangier, D. (2018). Understanding Back-Translation at Scale. EMNLP 2018.
+32. Efrat, A., & Levy, O. (2020). The Turking Test: Can Language Models Understand Instructions? arXiv:2010.11982.
+33. Fedus, W., Zoph, B., & Shazeer, N. (2021). Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity. arXiv:2101.03961.
+34. Finn, C., Abbeel, P., & Levine, S. (2017). Model-Agnostic Meta-Learning for Fast Adaptation of Deep Networks. ICML 2017.
+35. Gao, T., Fisch, A., & Chen, D. (2021). Making Pre-trained Language Models Better Few-shot Learners. ACL 2021.
+36. Gardent, C., Shimorina, A., Narayan, S., & Perez-Beltrachini, L. (2017). The WebNLG Challenge: Generating Text from RDF Data. INLG 2017.
+37. Gehrmann, S., Adewumi, T., Aggarwal, K., et al. (2021). The GEM Benchmark: Natural Language Generation, Its Evaluation and Metrics. GEM 2021.
+38. Giampiccolo, D., Magnini, B., Dagan, I., & Dolan, B. (2007). The Third PASCAL Recognizing Textual Entailment Challenge. ACL-PASCAL Workshop.
+39. Gliwa, B., Mochol, I., Biesek, M., & Wawer, A. (2019). SAMSum Corpus: A Human-Annotated Dialogue Dataset for Abstractive Summarization. NFI 2019.
+40. Go, A., Bhayani, R., & Huang, L. (2009). Twitter Sentiment Classification Using Distant Supervision. CS224N Project Report.
+41. Goldwasser, D., & Roth, D. (2014). Learning from Natural Instructions. Machine Learning 94(2).
+42. Holtzman, A., West, P., Shwartz, V., Choi, Y., & Zettlemoyer, L. (2021). Surface Form Competition: Why the Highest Probability Answer Isn’t Always Right. EMNLP 2021.
+43. Khashabi, D., Chaturvedi, S., Roth, M., Upadhyay, S., & Roth, D. (2018). Looking Beyond the Surface: A Challenge Set for Reading Comprehension over Multiple Sentences. NAACL 2018.
+44. Kumar, A., Irsoy, O., Ondruska, P., Iyyer, M., Bradbury, J., Gulrajani, I., et al. (2016). Ask Me Anything: Dynamic Memory Networks for Natural Language Processing. ICML 2016.
+45. Kwiatkowski, T., Palomaki, J., Redfield, O., Collins, M., Parikh, A., Alberti, C., et al. (2019). Natural Questions: A Benchmark for Question Answering Research. TACL 7.
+46. Lester, B., Al-Rfou, R., & Constant, N. (2021). The Power of Scale for Parameter-Efficient Prompt Tuning. EMNLP 2021.
+47. Levesque, H., Davis, E., & Morgenstern, L. (2012). The Winograd Schema Challenge. KR 2012.
+48. Li, X. L., & Liang, P. (2021). Prefix-Tuning: Optimizing Continuous Prompts for Generation. ACL 2021.
+49. Liu, P., Yuan, W., Fu, J., Jiang, Z., Hayashi, H., & Neubig, G. (2021). Pre-train, Prompt, and Predict: A Systematic Survey of Prompting Methods in Natural Language Processing. arXiv:2107.13586.
+50. Luong, M.-T., Le, Q. V., Sutskever, I., Vinyals, O., & Kaiser, L. (2016). Multi-task Sequence to Sequence Learning. ICLR 2016.
+51. Maas, A. L., Daly, R. E., Pham, P. T., Huang, D., Ng, A. Y., & Potts, C. (2011). Learning Word Vectors for Sentiment Analysis. ACL 2011.
+52. McCann, B., Keskar, N. S., Xiong, C., & Socher, R. (2018). The Natural Language Decathlon: Multitask Learning as Question Answering. arXiv:1806.08730.
+53. Mihaylov, T., Clark, P., Khot, T., & Sabharwal, A. (2018). Can a Suit of Armor Conduct Electricity? A New Dataset for Open Book Question Answering. EMNLP 2018.
+54. Mishra, S., Khashabi, D., Baral, C., & Hajishirzi, H. (2021). Natural Instructions: Benchmarking Generalization to New Tasks from Natural Language Instructions. arXiv:2104.08773.
+55. Mostafazadeh, N., Chambers, N., He, X., Parikh, D., Batra, D., Vanderwende, L., et al. (2016). A Corpus and Cloze Evaluation for Deeper Understanding of Commonsense Stories. NAACL 2016.
+56. Nie, Y., Williams, A., Dinan, E., Bansal, M., Weston, J., & Kiela, D. (2020). Adversarial NLI: A New Benchmark for Natural Language Understanding. ACL 2020.
+57. Ouyang, L., Wu, J., Jiang, X., Almeida, D., Wainwright, C. L., Mishkin, P., et al. (2022). Training Language Models to Follow Instructions with Human Feedback. arXiv:2203.02155.
+58. Raffel, C., Shazeer, N., Roberts, A., Lee, K., Narang, S., Matena, M., et al. (2020). Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer. JMLR 21(140).
+59. Rajpurkar, P., Zhang, J., Lopyrev, K., & Liang, P. (2016). SQuAD: 100,000+ Questions for Machine Comprehension of Text. EMNLP 2016.
+60. Rajpurkar, P., Jia, R., & Liang, P. (2018). Know What You Don’t Know: Unanswerable Questions for SQuAD. ACL 2018.
+61. Sanh, V., Webson, A., Raffel, C., Bach, S. H., Sutawika, L., Alyafeai, Z., et al. (2021). Multitask Prompted Training Enables Zero-Shot Task Generalization. arXiv:2110.08207.
+62. Shazeer, N., & Stern, M. (2018). Adafactor: Adaptive Learning Rates with Sublinear Memory Cost. ICML 2018.
+63. Socher, R., Perelygin, A., Wu, J., Chuang, J., Manning, C. D., Ng, A., & Potts, C. (2013). Recursive Deep Models for Semantic Compositionality Over a Sentiment Treebank. EMNLP 2013.
+64. Solaiman, I., & Dennison, C. (2021). Process for Adapting Language Models to Society (PALMS) with Values-Targeted Datasets. NeurIPS 2021.
+65. Thoppilan, R., De Freitas, D., Hall, J., Shazeer, N., Kulshreshtha, A., Cheng, H.-T., et al. (2022). LaMDA: Language Models for Dialog Applications. arXiv:2201.08239.
+66. Wang, A., Singh, A., Michael, J., Hill, F., Levy, O., & Bowman, S. R. (2019a). GLUE: A Multi-Task Benchmark and Analysis Platform for Natural Language Understanding. ICLR 2019.
+67. Wang, A., Pruksachatkun, Y., Nangia, N., Singh, A., Michael, J., Hill, F., et al. (2019b). SuperGLUE: A Stickier Benchmark for General-Purpose Language Understanding Systems. NeurIPS 2019.
+68. Williams, A., Nangia, N., & Bowman, S. (2018). A Broad-Coverage Challenge Corpus for Sentence Understanding through Inference. NAACL 2018.
+69. Zellers, R., Holtzman, A., Bisk, Y., Farhadi, A., & Choi, Y. (2019). HellaSwag: Can a Machine Really Finish Your Sentence? ACL 2019.
+70. Chung, H. W., Hou, L., Longpre, S., Zoph, B., Tay, Y., Fedus, W., et al. (2022). Scaling Instruction-Finetuned Language Models. arXiv:2210.11416.
+71. Longpre, S., Hou, L., Vu, T., Webson, A., Chung, H. W., Tay, Y., et al. (2023). The Flan Collection: Designing Data and Methods for Effective Instruction Tuning. ICML 2023. arXiv:2301.13688.
